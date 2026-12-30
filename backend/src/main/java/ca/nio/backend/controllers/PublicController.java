@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import ca.nio.backend.model.Employee;
+import ca.nio.backend.model.HomeCard;
 import ca.nio.backend.model.LocalizedText;
 import ca.nio.backend.model.NotificationType;
 import ca.nio.backend.model.Product;
@@ -30,6 +31,7 @@ import ca.nio.backend.model.ProductOffering;
 import ca.nio.backend.model.ServiceOffering;
 import ca.nio.backend.model.ServiceType;
 import ca.nio.backend.repositories.EmployeeRepository;
+import ca.nio.backend.repositories.HomeCardRepository;
 import ca.nio.backend.repositories.ProductRepository;
 import ca.nio.backend.repositories.ServiceTypeRepository;
 import ca.nio.backend.services.BookingService;
@@ -57,6 +59,7 @@ public class PublicController {
     private final EmployeeRepository employees;
     private final ServiceTypeRepository serviceTypes;
     private final ProductRepository products;
+    private final HomeCardRepository homeCards;
     private final BookingService bookingService;
     private final MediaService mediaService;
     private final WebPushClient webPush;
@@ -101,6 +104,12 @@ public class PublicController {
                         .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (a, b) -> a,
                                 LinkedHashMap::new))))
                 .toList();
+    }
+
+    /** The homepage's treatment cards, in display order. */
+    @GetMapping("/home-cards")
+    public List<HomeCardView> homeCards() {
+        return homeCards.findByVisibleTrueOrderByDisplayOrderAscIdAsc().stream().map(HomeCardView::of).toList();
     }
 
     @GetMapping("/employees")
@@ -185,6 +194,14 @@ public class PublicController {
 
     /** @param publicKey base64url, as {@code PushManager.subscribe()} takes it for {@code applicationServerKey} */
     public record PushKey(String publicKey) {
+    }
+
+    public record HomeCardView(UUID id, LocalizedText title, LocalizedText text) {
+
+        static HomeCardView of(HomeCard card) {
+            return new HomeCardView(card.getId(), card.getTitle(), card.getText());
+        }
+
     }
 
     public record EmployeeSummary(UUID id, String displayName, @Nullable String bio, @Nullable URI photoUrl) {
