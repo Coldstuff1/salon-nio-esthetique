@@ -4299,6 +4299,11 @@
             "type" : [ "string", "null" ],
             "maxLength" : 2000,
             "minLength" : 0
+          },
+          "location" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           }
         },
         "required" : [ "displayName" ]
@@ -4386,6 +4391,9 @@
             "type" : "string"
           },
           "bio" : {
+            "type" : [ "string", "null" ]
+          },
+          "location" : {
             "type" : [ "string", "null" ]
           },
           "photoUrl" : {
@@ -5265,6 +5273,9 @@
           "employeeName" : {
             "type" : "string"
           },
+          "employeeLocation" : {
+            "type" : [ "string", "null" ]
+          },
           "startsAt" : {
             "type" : "string",
             "format" : "date-time"
@@ -5626,6 +5637,9 @@
             "type" : "string"
           },
           "bio" : {
+            "type" : [ "string", "null" ]
+          },
+          "location" : {
             "type" : [ "string", "null" ]
           },
           "photoUrl" : {

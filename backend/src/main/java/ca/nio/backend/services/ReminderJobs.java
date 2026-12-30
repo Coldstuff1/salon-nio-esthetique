@@ -16,7 +16,6 @@ import org.springframework.stereotype.Component;
 import ca.nio.backend.model.Booking;
 import ca.nio.backend.model.BookingStatus;
 import ca.nio.backend.model.Customer;
-import ca.nio.backend.model.Employee;
 import ca.nio.backend.model.NotificationType;
 import ca.nio.backend.repositories.BookingRepository;
 import ca.nio.backend.repositories.CustomerRepository;
@@ -71,8 +70,8 @@ public class ReminderJobs {
                 continue;
             }
             notifications.notify(booking.getCustomerId(), NotificationType.BOOKING_REMINDER,
-                    Map.of("employeeName", employeeName(booking.getEmployeeId()),
-                            "startsAt", booking.getStartsAt().toString()),
+                    NotificationMessages.appointmentParams(
+                            employees.findById(booking.getEmployeeId()).orElse(null), booking.getStartsAt()),
                     "/account/bookings/" + booking.getId(),
                     key(NotificationType.BOOKING_REMINDER, booking.getId(), booking.getCustomerId()));
         }
@@ -113,10 +112,6 @@ public class ReminderJobs {
                     "/staff?day=" + booking.getStartsAt().atZone(salon.zone()).toLocalDate(),
                     key(NotificationType.STAFF_BOOKING_OPEN, booking.getId(), booking.getEmployeeId()));
         }
-    }
-
-    private String employeeName(UUID employeeId) {
-        return employees.findById(employeeId).map(Employee::getDisplayName).orElse("");
     }
 
     private String customerName(UUID customerId) {

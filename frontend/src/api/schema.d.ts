@@ -824,6 +824,7 @@ export interface components {
         ProfileRequest: {
             displayName: string;
             bio?: string | null;
+            location?: string | null;
         };
         Availability: {
             /** Format: int32 */
@@ -862,6 +863,7 @@ export interface components {
             id: string;
             displayName: string;
             bio?: string | null;
+            location?: string | null;
             /** Format: uri */
             photoUrl?: string | null;
             active: boolean;
@@ -1157,6 +1159,7 @@ export interface components {
             /** Format: uuid */
             employeeId: string;
             employeeName: string;
+            employeeLocation?: string | null;
             /** Format: date-time */
             startsAt: string;
             /** Format: date-time */
@@ -1276,6 +1279,7 @@ export interface components {
             id: string;
             displayName: string;
             bio?: string | null;
+            location?: string | null;
             /** Format: uri */
             photoUrl?: string | null;
         };

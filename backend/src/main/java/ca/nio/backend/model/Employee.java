@@ -27,6 +27,9 @@ public class Employee {
     private UUID id;
     private String displayName;
     private String bio;
+    /** Where clients go for their appointment, in the employee's own words; public. */
+    @Nullable
+    private String location;
     private boolean active = true;
     /** Optional profile photo, a {@link Media} id. */
     @Nullable

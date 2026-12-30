@@ -41,7 +41,8 @@ function text(notification: Notification) {
     type === 'BUG_REPORT_CLOSED'
       ? `notifications.types.${type}.body.${params.status}`
       : `notifications.types.${type}.body`
-  return { title: t(`notifications.types.${type}.title`), body: t(body, values) }
+  const where = params.location ? ` ${t('notifications.location', { location: params.location })}` : ''
+  return { title: t(`notifications.types.${type}.title`), body: t(body, values) + where }
 }
 
 function markedRead(ids: string[]) {

@@ -4,10 +4,11 @@ import type { Schemas } from '@/api/http'
 import { useLocale } from '@/i18n'
 import { formatDate, formatDuration, formatPrice, formatTime } from '@/utils/format'
 
-/** The booking so far: with whom, when, what, and the price from the live quote. */
+/** The booking so far: with whom, where, when, what, and the price from the live quote. */
 defineProps<{
   title?: string
   employeeName?: string
+  location?: string | null
   quote?: Schemas['Quote']
   startsAt?: string
   loading?: boolean
@@ -25,6 +26,10 @@ const { locale, localize } = useLocale()
       <div v-if="employeeName" class="flex justify-between gap-4">
         <dt class="text-ink-muted">{{ t('booking.with') }}</dt>
         <dd class="text-right">{{ employeeName }}</dd>
+      </div>
+      <div v-if="location" class="flex justify-between gap-4">
+        <dt class="text-ink-muted">{{ t('booking.where') }}</dt>
+        <dd class="text-right wrap-anywhere">{{ location }}</dd>
       </div>
       <div v-if="startsAt" class="flex justify-between gap-4">
         <dt class="text-ink-muted">{{ t('booking.when') }}</dt>

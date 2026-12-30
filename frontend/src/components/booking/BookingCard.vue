@@ -7,7 +7,7 @@ import { useLocale } from '@/i18n'
 import { formatDate, formatPrice, formatTime } from '@/utils/format'
 
 /**
- * One appointment: when, with whom, what, and its status. Clients see their aesthetician; staff see the client
+ * One appointment: when, with whom, what, and its status. Clients see their aesthetician and where to go; staff see the client
  * and how to reach them. Actions go in the default slot.
  */
 withDefaults(defineProps<{ booking: Schemas['BookingView']; perspective?: 'client' | 'staff' }>(), {
@@ -41,6 +41,9 @@ const { locale, localize } = useLocale()
         <p class="text-ink-muted">
           {{ formatTime(booking.startsAt, locale) }} – {{ formatTime(booking.endsAt, locale) }} ·
           {{ t('booking.withName', { name: booking.employeeName }) }}
+        </p>
+        <p v-if="booking.employeeLocation" class="text-sm wrap-anywhere text-ink-muted">
+          {{ booking.employeeLocation }}
         </p>
       </div>
       <BookingStatusBadge :status="booking.status" />

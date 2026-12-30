@@ -152,6 +152,33 @@ class CatalogIntegrationTest {
     }
 
     @Test
+    void employeesShareTheirLocationPublicly() throws Exception {
+        UUID id = UUID.randomUUID();
+        JwtRequestPostProcessor employee = keycloakJwt(id, "employee");
+        String path = "$[?(@.id == '" + id + "')].location";
+
+        send(put("/api/staff/me"), employee, Map.of("displayName", "Julie", "location", " 12 rue Principale, Granby "))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.location").value("12 rue Principale, Granby"));
+        send(put("/api/staff/me"), employee, Map.of("displayName", "Julie", "location", "x".repeat(256)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields[0]").value("location"));
+        // admins don't edit it, so saving their form leaves it alone
+        send(put("/api/admin/employees/" + id), admin, Map.of("displayName", "Julie R.", "active", true))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/public/employees"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath(path).value("12 rue Principale, Granby"));
+        mockMvc.perform(get("/api/public/employees/" + id + "/offerings"))
+                .andExpect(jsonPath("$.employee.location").value("12 rue Principale, Granby"));
+
+        send(put("/api/staff/me"), employee, Map.of("displayName", "Julie", "location", "  "))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/public/employees"))
+                .andExpect(jsonPath(path).value((Object) null));
+    }
+
+    @Test
     void clientsKeepTheirOwnProfile() throws Exception {
         JwtRequestPostProcessor client = keycloakJwt(UUID.randomUUID(), "client");
 

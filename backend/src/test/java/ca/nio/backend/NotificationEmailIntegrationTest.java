@@ -107,6 +107,7 @@ class NotificationEmailIntegrationTest {
                 .contains("Ne plus recevoir ces courriels")
                 .contains("http://localhost:5173/unsubscribe?token=" + customerId + ".BOOKING_CONFIRMED.")
                 .contains("Gérer mes notifications")
+                .doesNotContain("Lieu :")
                 .contains("http://localhost:5173/notifications/settings");
         assertThat(JsonPath.<String>read(email, "$.HTML"))
                 .contains("href=\"http://localhost:5173/account/bookings/" + bookingId + "\"")
@@ -137,6 +138,17 @@ class NotificationEmailIntegrationTest {
                 .contains("Hello Marie Tremblay,")
                 .contains("on " + monday.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)
                         .withLocale(Locale.forLanguageTag("en-CA"))) + " at 9:00");
+    }
+
+    /** Braces and quotes mean something in message patterns, but not in what an employee typed. */
+    @Test
+    void confirmationEmailsSayWhereToGo() throws Exception {
+        send(put("/api/staff/me"), employee(), Map.of("displayName", "Julie Roy", "location", "12 rue de l'Église {B}"))
+                .andExpect(status().isOk());
+        book();
+
+        assertThat(JsonPath.<String>read(awaitEmail(customerEmail), "$.Text"))
+                .contains("est confirmé. À bientôt ! Lieu : 12 rue de l'Église {B}");
     }
 
     @Test
