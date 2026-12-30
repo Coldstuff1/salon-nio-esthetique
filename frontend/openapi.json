@@ -416,6 +416,74 @@
         }
       }
     },
+    "/api/staff/me/booking-notice" : {
+      "put" : {
+        "tags" : [ "staff-controller" ],
+        "operationId" : "setBookingNotice",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BookingNoticeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StaffProfile"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Forbidden",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflict",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/staff/me/booking-horizon" : {
       "put" : {
         "tags" : [ "staff-controller" ],
@@ -4112,6 +4180,10 @@
             "type" : "integer",
             "format" : "int64"
           },
+          "bookingNoticeHours" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
           "availability" : {
             "type" : "array",
             "items" : {
@@ -4139,7 +4211,7 @@
             "uniqueItems" : true
           }
         },
-        "required" : [ "active", "availability", "defaultBookingHorizonDays", "displayName", "id", "productOfferings", "serviceOfferings", "timeOff" ]
+        "required" : [ "active", "availability", "bookingNoticeHours", "defaultBookingHorizonDays", "displayName", "id", "productOfferings", "serviceOfferings", "timeOff" ]
       },
       "TimeOff" : {
         "type" : "object",
@@ -4231,6 +4303,18 @@
           }
         },
         "required" : [ "mediaId" ]
+      },
+      "BookingNoticeRequest" : {
+        "type" : "object",
+        "properties" : {
+          "hours" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 72,
+            "minimum" : 0
+          }
+        },
+        "required" : [ "hours" ]
       },
       "BookingHorizonRequest" : {
         "type" : "object",

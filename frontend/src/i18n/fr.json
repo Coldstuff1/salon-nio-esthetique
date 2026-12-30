@@ -316,6 +316,7 @@
       "sku-taken": "Un autre produit utilise déjà ce SKU.",
       "too-many-bookings": "Vous avez déjà {max} rendez-vous à venir. Annulez-en un, ou attendez qu'il soit passé, pour en réserver un autre.",
       "too-far-ahead": "Les réservations ouvrent {days} jours à l'avance. Choisissez une date plus proche.",
+      "too-soon": "Les rendez-vous se réservent au moins {hours} h à l'avance. Choisissez une heure plus tardive.",
       "too-many-uploads": "Trop de téléversements en attente. Réessayez plus tard.",
       "email-not-verified": "Confirmez d'abord votre courriel à l'aide du lien que nous vous avons envoyé.",
       "employee-inactive": "Votre compte employé a été désactivé. Communiquez avec l'administration du salon.",
@@ -439,6 +440,12 @@
       "weeks": "{n} semaine | {n} semaines",
       "months": "{n} mois | {n} mois",
       "saved": "Limite de réservation enregistrée."
+    },
+    "notice": {
+      "label": "Préavis minimum avant un rendez-vous (heures)",
+      "hint": "Avec 4 heures, un rendez-vous à 16 h peut être réservé jusqu'à midi. 0 signifie aucun minimum.",
+      "invalid": "Entrez un nombre entier de 0 à {max}.",
+      "saved": "Préavis minimum enregistré."
     },
     "timeOff": {
       "upcoming": "Congés à venir",

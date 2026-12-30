@@ -95,6 +95,7 @@ class AuthorizationMatrixTest {
                 new Endpoint(HttpMethod.DELETE, "/api/staff/me/photo", EMPLOYEE),
                 new Endpoint(HttpMethod.PUT, "/api/staff/me/availability", EMPLOYEE),
                 new Endpoint(HttpMethod.PUT, "/api/staff/me/booking-horizon", EMPLOYEE),
+                new Endpoint(HttpMethod.PUT, "/api/staff/me/booking-notice", EMPLOYEE),
                 new Endpoint(HttpMethod.POST, "/api/staff/me/time-off", EMPLOYEE),
                 new Endpoint(HttpMethod.DELETE, "/api/staff/me/time-off/" + ID, EMPLOYEE),
                 new Endpoint(HttpMethod.PUT, "/api/staff/me/service-offerings/" + ID, EMPLOYEE),

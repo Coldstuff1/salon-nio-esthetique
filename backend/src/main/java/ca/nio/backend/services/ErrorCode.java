@@ -33,6 +33,7 @@ public enum ErrorCode {
     INVALID_OUTCOME,
     TOO_MANY_BOOKINGS,
     TOO_FAR_AHEAD,
+    TOO_SOON,
 
     // media
     FILE_SIZE,

@@ -6,6 +6,7 @@ import { problemMessage } from '@/api/problem'
 import PageSection from '@/components/layout/PageSection.vue'
 import BaseAlert from '@/components/ui/BaseAlert.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
+import BaseInput from '@/components/ui/BaseInput.vue'
 import BaseSelect from '@/components/ui/BaseSelect.vue'
 import RequestState from '@/components/ui/RequestState.vue'
 import { fieldClasses } from '@/components/ui/fieldClasses'
@@ -15,8 +16,8 @@ import { formatWeekday } from '@/utils/format'
 
 /**
  * The employee's usual week: one or more time ranges per day (e.g. around a lunch break), saved all at once.
- * Clients can only book inside these hours; time off removes days from them. How far ahead they can book is
- * saved on its own.
+ * Clients can only book inside these hours; time off removes days from them. How far ahead they can book
+ * and the notice they must give are each saved on their own.
  */
 interface Window {
   key: number
@@ -79,6 +80,47 @@ async function saveHorizon() {
   }
 }
 
+const MAX_NOTICE_HOURS = 72
+/** How many hours before the start clients must book; an emptied number field gives ''. */
+const noticeHours = ref<number | string>(0)
+const savedNoticeHours = ref(0)
+const noticeHoursDirty = computed(() => noticeHours.value !== savedNoticeHours.value)
+const noticeHoursError = computed(() => {
+  const hours = noticeHours.value
+  const valid =
+    typeof hours === 'number' && Number.isInteger(hours) && hours >= 0 && hours <= MAX_NOTICE_HOURS
+  return valid ? undefined : t('staff.notice.invalid', { max: MAX_NOTICE_HOURS })
+})
+function resetNoticeHours(p: Schemas['StaffProfile']) {
+  noticeHours.value = savedNoticeHours.value = p.bookingNoticeHours
+}
+
+const savingNoticeHours = ref(false)
+const noticeHoursResult = ref<{ tone: 'success' | 'danger'; text: string }>()
+async function saveNoticeHours() {
+  if (noticeHoursError.value) return
+  savingNoticeHours.value = true
+  noticeHoursResult.value = undefined
+  try {
+    const {
+      data,
+      error: problem,
+      response,
+    } = await api.PUT('/api/staff/me/booking-notice', { body: { hours: Number(noticeHours.value) } })
+    if (data) {
+      // not `profile`: that would reset hours being edited
+      resetNoticeHours(data)
+      noticeHoursResult.value = { tone: 'success', text: t('staff.notice.saved') }
+    } else {
+      noticeHoursResult.value = { tone: 'danger', text: problemMessage(problem, response) }
+    }
+  } catch (e) {
+    noticeHoursResult.value = { tone: 'danger', text: problemMessage(e) }
+  } finally {
+    savingNoticeHours.value = false
+  }
+}
+
 const days = [1, 2, 3, 4, 5, 6, 7]
 let nextKey = 0
 const week = ref<Record<number, Window[]>>({})
@@ -88,8 +130,9 @@ const snapshot = () =>
   JSON.stringify(days.map((d) => (week.value[d] ?? []).map((w) => [w.startTime, w.endTime])))
 
 watch(profile, (p) => {
-  // saving the hours shouldn't drop a limit picked but not saved yet
+  // saving the hours shouldn't drop a limit or notice entered but not saved yet
   if (p && !horizonDirty.value) resetHorizon(p)
+  if (p && !noticeHoursDirty.value) resetNoticeHours(p)
   const next: Record<number, Window[]> = {}
   for (const window of p?.availability ?? []) {
     ;(next[window.dayOfWeek] ??= []).push({
@@ -236,6 +279,38 @@ async function save() {
               {{ t('common.save') }}
             </BaseButton>
             <span v-if="horizonDirty" class="text-sm text-ink-muted">{{ t('staff.unsaved') }}</span>
+          </div>
+        </form>
+
+        <form
+          class="flex flex-col gap-5 border-t border-line-soft pt-8"
+          novalidate
+          @submit.prevent="saveNoticeHours"
+        >
+          <BaseInput
+            v-model="noticeHours"
+            type="number"
+            inputmode="numeric"
+            :min="0"
+            :max="MAX_NOTICE_HOURS"
+            :step="1"
+            :label="t('staff.notice.label')"
+            :hint="t('staff.notice.hint')"
+            :error="noticeHoursError"
+            :disabled="savingNoticeHours"
+          />
+          <BaseAlert v-if="noticeHoursResult" :tone="noticeHoursResult.tone">{{
+            noticeHoursResult.text
+          }}</BaseAlert>
+          <div class="flex items-center gap-4">
+            <BaseButton
+              type="submit"
+              :loading="savingNoticeHours"
+              :disabled="!noticeHoursDirty || !!noticeHoursError"
+            >
+              {{ t('common.save') }}
+            </BaseButton>
+            <span v-if="noticeHoursDirty" class="text-sm text-ink-muted">{{ t('staff.unsaved') }}</span>
           </div>
         </form>
       </div>

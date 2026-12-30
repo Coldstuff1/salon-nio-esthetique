@@ -316,6 +316,7 @@
       "sku-taken": "Another product already uses this SKU.",
       "too-many-bookings": "You already have {max} upcoming appointments. Cancel one, or wait until one has passed, to book another.",
       "too-far-ahead": "Bookings open {days} days ahead. Please choose an earlier date.",
+      "too-soon": "Appointments must be booked at least {hours} h ahead. Please choose a later time.",
       "too-many-uploads": "Too many uploads are waiting. Please try again later.",
       "email-not-verified": "Please confirm your email first, using the link we sent you.",
       "employee-inactive": "Your staff account has been deactivated. Please contact the salon's administration.",
@@ -439,6 +440,12 @@
       "weeks": "{n} week | {n} weeks",
       "months": "{n} month | {n} months",
       "saved": "Booking limit saved."
+    },
+    "notice": {
+      "label": "Minimum notice before a booking (hours)",
+      "hint": "With 4 hours, a 4:00 pm appointment can be booked until noon. 0 means no minimum.",
+      "invalid": "Enter a whole number from 0 to {max}.",
+      "saved": "Minimum notice saved."
     },
     "timeOff": {
       "upcoming": "Upcoming time off",

@@ -49,6 +49,14 @@ public class StaffService {
         return employees.save(employee);
     }
 
+    /** Sets how many hours before the start clients must book; 0 for no minimum. Existing bookings stay. */
+    @Transactional
+    public Employee setBookingNotice(UUID employeeId, int hours) {
+        Employee employee = employee(employeeId);
+        employee.setBookingNoticeHours(hours);
+        return employees.save(employee);
+    }
+
     @Transactional
     public TimeOff addTimeOff(UUID employeeId, Instant startsAt, Instant endsAt, String reason) {
         Employee employee = employee(employeeId);
