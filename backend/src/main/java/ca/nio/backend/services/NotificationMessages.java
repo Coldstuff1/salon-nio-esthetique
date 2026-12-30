@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
+import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 
@@ -11,6 +12,7 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Component;
 
+import ca.nio.backend.model.Employee;
 import ca.nio.backend.model.Notification;
 import ca.nio.backend.model.NotificationType;
 
@@ -37,6 +39,17 @@ public class NotificationMessages {
         return "en".equals(language) ? Locale.forLanguageTag("en-CA") : Locale.CANADA_FRENCH;
     }
 
+    /** Params of the client's notifications that say where to go; {@code location} only when the employee has one. */
+    static Map<String, String> appointmentParams(@Nullable Employee employee, Instant startsAt) {
+        Map<String, String> params = new HashMap<>();
+        params.put("employeeName", employee == null ? "" : employee.getDisplayName());
+        params.put("startsAt", startsAt.toString());
+        if (employee != null && employee.getLocation() != null) {
+            params.put("location", employee.getLocation());
+        }
+        return params;
+    }
+
     public Text text(Notification notification, Locale locale) {
         NotificationType type = notification.getType();
         Map<String, String> params = notifications.params(notification);
@@ -53,6 +66,9 @@ public class NotificationMessages {
                     params.get("title"));
             case BUG_REPORT_CLOSED -> message(prefix + "body." + params.get("status"), locale, params.get("title"));
         };
+        if (params.get("location") != null) {
+            body += " " + message("notification.location", locale, params.get("location"));
+        }
         String action = notification.getLink() == null ? null : message(prefix + "action", locale);
         return new Text(message(prefix + "title", locale), body, action);
     }

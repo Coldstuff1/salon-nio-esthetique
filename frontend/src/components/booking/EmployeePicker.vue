@@ -25,6 +25,9 @@ defineEmits<{ select: [id: string] }>()
         <span class="display-caps text-xl transition-colors group-hover:text-accent">
           {{ employee.displayName }}
         </span>
+        <span v-if="employee.location" class="text-sm wrap-anywhere text-ink-muted">
+          {{ employee.location }}
+        </span>
       </button>
     </li>
   </ul>

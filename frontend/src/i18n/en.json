@@ -91,6 +91,7 @@
       "installFirst": "On iPhone and iPad, first add the site to your Home Screen: tap Share, then “Add to Home Screen”. Then open it from its icon to turn on notifications.",
       "unsupported": "This browser can't show notifications."
     },
+    "location": "Location: {location}",
     "types": {
       "BOOKING_CONFIRMED": {
         "title": "Appointment confirmed",
@@ -201,6 +202,7 @@
     "with": "With",
     "withName": "with {name}",
     "when": "When",
+    "where": "Where",
     "subtotal": "Total",
     "duration": "Duration: {duration}",
     "payOnSite": "No online payment: you pay at the salon.",
@@ -438,6 +440,9 @@
       "detailsTitle": "About you",
       "bio": "About",
       "bioHint": "A few words about you and your specialties, shown on the Team page.",
+      "location": "Location",
+      "locationHint": "Where clients come for their appointment, e.g. the address. Anyone visiting the site can see it.",
+      "locationInvalid": "Enter at most 255 characters.",
       "viewPublic": "View my public page"
     },
     "hours": {

@@ -27,6 +27,7 @@ const { t } = useI18n()
       <p v-if="employee.bio" class="line-clamp-3 text-ink-muted">
         {{ employee.bio }}
       </p>
+      <p v-if="employee.location" class="text-sm wrap-anywhere">{{ employee.location }}</p>
       <p class="label-caps text-accent">{{ t('team.viewProfile') }}</p>
     </div>
   </RouterLink>

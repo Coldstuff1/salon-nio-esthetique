@@ -91,6 +91,7 @@
       "installFirst": "Sur iPhone et iPad, ajoutez d'abord le site à l'écran d'accueil : touchez Partager, puis « Sur l'écran d'accueil ». Ouvrez-le ensuite depuis son icône pour activer les notifications.",
       "unsupported": "Ce navigateur ne peut pas afficher de notifications."
     },
+    "location": "Lieu : {location}",
     "types": {
       "BOOKING_CONFIRMED": {
         "title": "Rendez-vous confirmé",
@@ -201,6 +202,7 @@
     "with": "Avec",
     "withName": "avec {name}",
     "when": "Quand",
+    "where": "Où",
     "subtotal": "Total",
     "duration": "Durée : {duration}",
     "payOnSite": "Aucun paiement en ligne : vous réglez au salon.",
@@ -438,6 +440,9 @@
       "detailsTitle": "Présentation",
       "bio": "Présentation",
       "bioHint": "Quelques mots sur vous et vos spécialités, affichés sur la page Équipe.",
+      "location": "Lieu",
+      "locationHint": "Où se rendre pour un rendez-vous, par exemple l'adresse. Visible par toute personne qui visite le site.",
+      "locationInvalid": "Entrez au plus 255 caractères.",
       "viewPublic": "Voir ma page publique"
     },
     "hours": {

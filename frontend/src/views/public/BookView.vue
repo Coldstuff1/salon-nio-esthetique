@@ -124,10 +124,8 @@ watch(
   { immediate: true },
 )
 
-const employeeName = computed(
-  () =>
-    offerings.value?.employee.displayName ??
-    employees.data.value?.find((e) => e.id === employeeId.value)?.displayName,
+const employee = computed(
+  () => offerings.value?.employee ?? employees.data.value?.find((e) => e.id === employeeId.value),
 )
 
 // step 4: notes survive the login round trip in session storage; the phone goes on the client's profile
@@ -368,7 +366,8 @@ const stepIndex = computed(() => bookingSteps.indexOf(step.value))
 
         <aside class="lg:sticky lg:top-24">
           <QuoteSummary
-            :employee-name="employeeName"
+            :employee-name="employee?.displayName"
+            :location="employee?.location"
             :quote="serviceIds.length ? quote : undefined"
             :starts-at="startsAt"
             :loading="quoting"

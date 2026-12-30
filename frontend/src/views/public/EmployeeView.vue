@@ -64,6 +64,10 @@ function serviceNote(service: { durationMinutes: number; description?: Localized
             <p v-if="data.employee.bio" class="max-w-md text-lg whitespace-pre-line text-ink-muted">
               {{ data.employee.bio }}
             </p>
+            <div v-if="data.employee.location" class="flex max-w-md flex-col gap-1">
+              <h2 class="label-caps text-ink-muted">{{ t('staff.profile.location') }}</h2>
+              <p class="wrap-anywhere">{{ data.employee.location }}</p>
+            </div>
             <BaseButton
               v-if="data.services.length"
               :to="{ name: 'booking', query: { employee: data.employee.id } }"

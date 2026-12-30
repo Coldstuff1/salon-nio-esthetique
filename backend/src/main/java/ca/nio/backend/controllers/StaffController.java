@@ -14,6 +14,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -78,6 +79,7 @@ public class StaffController {
         Employee employee = currentUser.employee(jwt);
         employee.setDisplayName(request.displayName());
         employee.setBio(request.bio());
+        employee.setLocation(StringUtils.hasText(request.location()) ? request.location().strip() : null);
         return profile(employees.save(employee));
     }
 
@@ -214,8 +216,10 @@ public class StaffController {
     public record PhotoRequest(@NotNull UUID mediaId) {
     }
 
+    /** @param location where clients go for their appointment, shown publicly; null or blank for none */
     public record ProfileRequest(@NotBlank @Size(max = 120) String displayName,
-                                 @Size(max = 2000) @Nullable String bio) {
+                                 @Size(max = 2000) @Nullable String bio,
+                                 @Size(max = 255) @Nullable String location) {
     }
 
     public record AvailabilityRequest(@Min(1) @Max(7) int dayOfWeek, @NotNull LocalTime startTime,
@@ -256,7 +260,8 @@ public class StaffController {
      * @param defaultBookingHorizonDays the salon's limit, for employees without their own
      * @param bookingNoticeHours        how many hours before the start clients must book; 0 for no minimum
      */
-    public record StaffProfile(UUID id, String displayName, @Nullable String bio, @Nullable URI photoUrl,
+    public record StaffProfile(UUID id, String displayName, @Nullable String bio, @Nullable String location,
+                               @Nullable URI photoUrl,
                                boolean active,
                                @Nullable Integer bookingHorizonDays, long defaultBookingHorizonDays,
                                int bookingNoticeHours,
@@ -264,7 +269,8 @@ public class StaffController {
                                Set<ServiceOffering> serviceOfferings, Set<ProductOffering> productOfferings) {
 
         static StaffProfile of(Employee employee, @Nullable URI photoUrl, long defaultBookingHorizonDays) {
-            return new StaffProfile(employee.getId(), employee.getDisplayName(), employee.getBio(), photoUrl,
+            return new StaffProfile(employee.getId(), employee.getDisplayName(), employee.getBio(),
+                    employee.getLocation(), photoUrl,
                     employee.isActive(), employee.getBookingHorizonDays(), defaultBookingHorizonDays,
                     employee.getBookingNoticeHours(),
                     employee.getAvailability().stream()

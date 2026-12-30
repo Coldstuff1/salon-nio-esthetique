@@ -44,7 +44,8 @@ public class NotificationListeners {
     void on(BookingReserved event) {
         String startsAt = event.startsAt().toString();
         notifications.notify(event.customerId(), NotificationType.BOOKING_CONFIRMED,
-                Map.of("employeeName", employeeName(event.employeeId()), "startsAt", startsAt),
+                NotificationMessages.appointmentParams(employees.findById(event.employeeId()).orElse(null),
+                        event.startsAt()),
                 "/account/bookings/" + event.bookingId(),
                 key(NotificationType.BOOKING_CONFIRMED, event.bookingId(), event.customerId()));
         if (!event.employeeId().equals(event.bookedBy())) {

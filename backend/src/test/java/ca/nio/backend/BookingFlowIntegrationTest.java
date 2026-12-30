@@ -114,6 +114,20 @@ class BookingFlowIntegrationTest {
     }
 
     @Test
+    void clientsSeeWhereTheEmployeeWorksNow() throws Exception {
+        send(put("/api/staff/me"), employee(), Map.of("displayName", "Julie", "location", "12 rue Principale"))
+                .andExpect(status().isOk());
+        book(at(9, 0), 0)
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.employeeLocation").value("12 rue Principale"));
+
+        send(put("/api/staff/me"), employee(), Map.of("displayName", "Julie", "location", "40 rue Court"))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/bookings/mine").with(customer()))
+                .andExpect(jsonPath("$[0].employeeLocation").value("40 rue Court"));
+    }
+
+    @Test
     void rejectsOverlappingBooking() throws Exception {
         book(at(9, 0), 0).andExpect(status().isCreated());
 

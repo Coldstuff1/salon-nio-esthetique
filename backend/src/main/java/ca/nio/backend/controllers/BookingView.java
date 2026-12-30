@@ -17,9 +17,12 @@ import ca.nio.backend.model.Employee;
 /**
  * A booking with the names and contact details needed to display it, so clients see who they're booked with
  * and staff see who to expect. Built by {@link BookingViews}.
+ *
+ * @param employeeLocation where the employee works now, not where they did when it was booked
  */
 public record BookingView(UUID id, UUID customerId, String customerName, @Nullable String customerEmail,
                           @Nullable String customerPhone, UUID employeeId, String employeeName,
+                          @Nullable String employeeLocation,
                           Instant startsAt, Instant endsAt,
                           BookingStatus status, int subtotalCents, @Nullable String notes,
                           List<BookingServiceLine> services, List<BookingProductLine> products) {
@@ -27,6 +30,7 @@ public record BookingView(UUID id, UUID customerId, String customerName, @Nullab
     static BookingView of(Booking booking, Customer customer, Employee employee) {
         return new BookingView(booking.getId(), booking.getCustomerId(), customer.getDisplayName(),
                 customer.getEmail(), customer.getPhone(), booking.getEmployeeId(), employee.getDisplayName(),
+                employee.getLocation(),
                 booking.getStartsAt(), booking.getEndsAt(), booking.getStatus(), booking.getSubtotalCents(),
                 booking.getNotes(), List.copyOf(booking.getServices()),
                 booking.getProducts().stream()

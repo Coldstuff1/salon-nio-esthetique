@@ -61,12 +61,14 @@ async function save(
   }
 }
 
-// the name and bio clients read on the team page
+// the name, bio and location clients read on the team page
 const displayName = ref('')
 const bio = ref('')
+const location = ref('')
 watch(profile, (p) => {
   displayName.value = p?.displayName ?? ''
   bio.value = p?.bio ?? ''
+  location.value = p?.location ?? ''
 })
 const detailsSaving = ref(false)
 const detailsNotice = ref<{ tone: 'success' | 'danger'; text: string }>()
@@ -78,7 +80,11 @@ async function saveDetails() {
   invalid.value = []
   try {
     const { data, error, response } = await api.PUT('/api/staff/me', {
-      body: { displayName: displayName.value.trim(), bio: bio.value.trim() || null },
+      body: {
+        displayName: displayName.value.trim(),
+        bio: bio.value.trim() || null,
+        location: location.value.trim() || null,
+      },
     })
     if (data) {
       profile.value = data
@@ -129,6 +135,13 @@ async function saveDetails() {
             :label="t('staff.profile.bio')"
             :hint="t('staff.profile.bioHint')"
             rows="6"
+          />
+          <BaseInput
+            v-model="location"
+            :label="t('staff.profile.location')"
+            :hint="t('staff.profile.locationHint')"
+            :error="invalid.includes('location') ? t('staff.profile.locationInvalid') : undefined"
+            maxlength="255"
           />
           <BaseAlert v-if="detailsNotice" :tone="detailsNotice.tone">{{ detailsNotice.text }}</BaseAlert>
           <div class="flex flex-wrap items-center gap-3">

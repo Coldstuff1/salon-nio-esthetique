@@ -84,6 +84,22 @@ class ReminderJobsIntegrationTest {
     }
 
     @Test
+    void remindersSayWhereToGoWhenTheEmployeeHasALocation() {
+        jdbc.sql("UPDATE employee SET location = '12 rue Principale' WHERE id = ?").param(employeeId).update();
+        Instant now = at(DAY.plusDays(20), 10, 0);
+        booking(employeeId, now.plus(Duration.ofHours(20)), "RESERVED", now.minus(Duration.ofDays(3)));
+        booking(otherEmployeeId, now.plus(Duration.ofHours(22)), "RESERVED", now.minus(Duration.ofDays(3)));
+
+        jobs.remindClients(now);
+
+        assertThat(notifications.latest(customerId, 10))
+                .extracting(n -> messages.text(n, Locale.forLanguageTag("en-CA")).body())
+                .hasSize(2)
+                .anySatisfy(body -> assertThat(body).endsWith("on the site. Location: 12 rue Principale"))
+                .anySatisfy(body -> assertThat(body).endsWith("You can cancel it on the site."));
+    }
+
+    @Test
     void sendsEachEmployeeTheirAgendaFromSevenInTheMorning() {
         booking(employeeId, at(DAY, 13, 0), "RESERVED", at(DAY, 0, 0).minus(Duration.ofDays(2)));
         booking(employeeId, at(DAY, 9, 30), "RESERVED", at(DAY, 0, 0).minus(Duration.ofDays(2)));

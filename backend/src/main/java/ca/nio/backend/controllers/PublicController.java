@@ -205,10 +205,12 @@ public class PublicController {
 
     }
 
-    public record EmployeeSummary(UUID id, String displayName, @Nullable String bio, @Nullable URI photoUrl) {
+    public record EmployeeSummary(UUID id, String displayName, @Nullable String bio, @Nullable String location,
+                                  @Nullable URI photoUrl) {
 
         static EmployeeSummary of(Employee employee, @Nullable URI photoUrl) {
-            return new EmployeeSummary(employee.getId(), employee.getDisplayName(), employee.getBio(), photoUrl);
+            return new EmployeeSummary(employee.getId(), employee.getDisplayName(), employee.getBio(),
+                    employee.getLocation(), photoUrl);
         }
 
     }
