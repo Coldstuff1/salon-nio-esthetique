@@ -258,10 +258,13 @@ export const router = createRouter({
       meta: { title: 'errors.notFoundTitle' },
     },
   ],
-  scrollBehavior(to, _from, savedPosition) {
+  scrollBehavior(to, from, savedPosition) {
     if (savedPosition) return savedPosition
     // leave room for the sticky header
     if (to.hash) return { el: to.hash, behavior: 'smooth', top: 80 }
+    // a page updating its own query in place (`router.replace`: booking choices, filters) stays where it is;
+    // `replaced` is vue-router's own marker in the history state
+    if (to.path === from.path && window.history.state?.replaced) return false
     return { top: 0 }
   },
 })
