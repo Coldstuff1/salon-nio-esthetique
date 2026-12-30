@@ -276,6 +276,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff/me/customers/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["searchCustomers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/me/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["book"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/public/unsubscribe": {
         parameters: {
             query?: never;
@@ -500,6 +532,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff/me/slots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["slots"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/me/schedule": {
         parameters: {
             query?: never;
@@ -619,7 +667,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["slots"];
+        get: operations["slots_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1048,9 +1096,21 @@ export interface components {
             endsAt: string;
             reason?: string | null;
         };
-        Unsubscribed: {
-            /** @enum {string} */
-            type: "BOOKING_CONFIRMED" | "BOOKING_CANCELLED" | "BOOKING_REMINDER" | "STAFF_BOOKING_CREATED" | "STAFF_BOOKING_CANCELLED" | "STAFF_DAILY_AGENDA" | "STAFF_BOOKING_OPEN" | "LATE_CANCELLATION" | "BUG_REPORT_SUBMITTED" | "BUG_REPORT_CLOSED";
+        CustomerSearchRequest: {
+            text: string;
+        };
+        CustomerMatch: {
+            /** Format: uuid */
+            id: string;
+            displayName: string;
+            email?: string | null;
+            phone?: string | null;
+        };
+        NewCustomerRequest: {
+            displayName: string;
+            phone: string;
+            /** Format: email */
+            email?: string | null;
         };
         ProductSelection: {
             /** Format: uuid */
@@ -1058,11 +1118,15 @@ export interface components {
             /** Format: int32 */
             quantity: number;
         };
-        QuoteRequest: {
+        StaffBookingRequest: {
             /** Format: uuid */
-            employeeId: string;
+            customerId?: string | null;
+            newCustomer?: components["schemas"]["NewCustomerRequest"];
+            /** Format: date-time */
+            startsAt: string;
             serviceIds: string[];
             products?: components["schemas"]["ProductSelection"][] | null;
+            notes?: string | null;
         };
         BookingProductLine: {
             /** Format: uuid */
@@ -1081,6 +1145,39 @@ export interface components {
             priceCents: number;
             /** Format: int32 */
             durationMinutes: number;
+        };
+        BookingView: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            customerId: string;
+            customerName: string;
+            customerEmail?: string | null;
+            customerPhone?: string | null;
+            /** Format: uuid */
+            employeeId: string;
+            employeeName: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            /** @enum {string} */
+            status: "RESERVED" | "COMPLETED" | "CANCELLED" | "NO_SHOW";
+            /** Format: int32 */
+            subtotalCents: number;
+            notes?: string | null;
+            services: components["schemas"]["BookingServiceLine"][];
+            products: components["schemas"]["BookingProductLine"][];
+        };
+        Unsubscribed: {
+            /** @enum {string} */
+            type: "BOOKING_CONFIRMED" | "BOOKING_CANCELLED" | "BOOKING_REMINDER" | "STAFF_BOOKING_CREATED" | "STAFF_BOOKING_CANCELLED" | "STAFF_DAILY_AGENDA" | "STAFF_BOOKING_OPEN" | "LATE_CANCELLATION" | "BUG_REPORT_SUBMITTED" | "BUG_REPORT_CLOSED";
+        };
+        QuoteRequest: {
+            /** Format: uuid */
+            employeeId: string;
+            serviceIds: string[];
+            products?: components["schemas"]["ProductSelection"][] | null;
         };
         Quote: {
             /** Format: uuid */
@@ -1129,29 +1226,6 @@ export interface components {
             serviceIds: string[];
             products?: components["schemas"]["ProductSelection"][] | null;
             notes?: string | null;
-        };
-        BookingView: {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            customerId: string;
-            customerName: string;
-            customerEmail?: string | null;
-            customerPhone?: string | null;
-            /** Format: uuid */
-            employeeId: string;
-            employeeName: string;
-            /** Format: date-time */
-            startsAt: string;
-            /** Format: date-time */
-            endsAt: string;
-            /** @enum {string} */
-            status: "RESERVED" | "COMPLETED" | "CANCELLED" | "NO_SHOW";
-            /** Format: int32 */
-            subtotalCents: number;
-            notes?: string | null;
-            services: components["schemas"]["BookingServiceLine"][];
-            products: components["schemas"]["BookingProductLine"][];
         };
         EmployeeRequest: {
             /** Format: uuid */
@@ -2877,6 +2951,126 @@ export interface operations {
             };
         };
     };
+    searchCustomers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomerSearchRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CustomerMatch"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    book: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffBookingRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BookingView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     unsubscribe_1: {
         parameters: {
             query: {
@@ -3923,6 +4117,65 @@ export interface operations {
             };
         };
     };
+    slots: {
+        parameters: {
+            query: {
+                date: string;
+                serviceIds: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string[];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     schedule: {
         parameters: {
             query: {
@@ -4318,7 +4571,7 @@ export interface operations {
             };
         };
     };
-    slots: {
+    slots_1: {
         parameters: {
             query: {
                 date: string;

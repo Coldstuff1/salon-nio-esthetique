@@ -101,6 +101,9 @@ class AuthorizationMatrixTest {
                 new Endpoint(HttpMethod.PUT, "/api/staff/me/service-offerings/" + ID, EMPLOYEE),
                 new Endpoint(HttpMethod.PUT, "/api/staff/me/product-offerings/" + ID, EMPLOYEE),
                 new Endpoint(HttpMethod.GET, "/api/staff/me/schedule", EMPLOYEE),
+                new Endpoint(HttpMethod.GET, "/api/staff/me/slots", EMPLOYEE),
+                new Endpoint(HttpMethod.POST, "/api/staff/me/bookings", EMPLOYEE),
+                new Endpoint(HttpMethod.POST, "/api/staff/me/customers/search", EMPLOYEE),
 
                 new Endpoint(HttpMethod.POST, "/api/media/uploads", SIGNED_IN),
 

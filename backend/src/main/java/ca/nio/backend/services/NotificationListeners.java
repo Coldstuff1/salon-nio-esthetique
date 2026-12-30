@@ -39,6 +39,7 @@ public class NotificationListeners {
     private final BugReportRepository bugReports;
     private final SalonProperties salon;
 
+    /** The client gets a confirmation; the employee hears about it unless they booked it themselves. */
     @ApplicationModuleListener
     void on(BookingReserved event) {
         String startsAt = event.startsAt().toString();
@@ -46,10 +47,12 @@ public class NotificationListeners {
                 Map.of("employeeName", employeeName(event.employeeId()), "startsAt", startsAt),
                 "/account/bookings/" + event.bookingId(),
                 key(NotificationType.BOOKING_CONFIRMED, event.bookingId(), event.customerId()));
-        notifications.notify(event.employeeId(), NotificationType.STAFF_BOOKING_CREATED,
-                Map.of("customerName", customerName(event.customerId()), "startsAt", startsAt),
-                "/staff?day=" + salonDay(event.startsAt()),
-                key(NotificationType.STAFF_BOOKING_CREATED, event.bookingId(), event.employeeId()));
+        if (!event.employeeId().equals(event.bookedBy())) {
+            notifications.notify(event.employeeId(), NotificationType.STAFF_BOOKING_CREATED,
+                    Map.of("customerName", customerName(event.customerId()), "startsAt", startsAt),
+                    "/staff?day=" + salonDay(event.startsAt()),
+                    key(NotificationType.STAFF_BOOKING_CREATED, event.bookingId(), event.employeeId()));
+        }
     }
 
     /**

@@ -3,6 +3,7 @@ package ca.nio.backend.services;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -57,10 +58,30 @@ public class CurrentUserService {
         }
     }
 
+    @Transactional
     public Customer customer(Jwt jwt) {
-        return customers.findById(userId(jwt))
-                .orElseGet(() -> customers.save(new Customer(userId(jwt), displayName(jwt),
-                        jwt.getClaimAsString("email"))));
+        return customers.findById(userId(jwt)).orElseGet(() -> signUp(jwt));
+    }
+
+    /**
+     * Someone an employee entered before (booking by phone) takes over their bookings and phone number. Only a
+     * verified email proves they're the same person.
+     */
+    private Customer signUp(Jwt jwt) {
+        Customer customer = new Customer(userId(jwt), displayName(jwt), jwt.getClaimAsString("email"));
+        Optional<Customer> entered = customer.getEmail() != null
+                && Boolean.TRUE.equals(jwt.getClaimAsBoolean("email_verified"))
+                ? customers.findEnteredByEmail(customer.getEmail()) : Optional.empty();
+        entered.ifPresent(e -> customer.setPhone(e.getPhone()));
+        Customer saved = customers.save(customer);
+        entered.ifPresent(e -> {
+            customers.moveBookings(e.getId(), saved.getId());
+            customers.moveNotifications(e.getId(), saved.getId());
+            customers.copyNotificationPreferences(e.getId(), saved.getId());
+            customers.deleteNotificationPreferences(e.getId());
+            customers.delete(e);
+        });
+        return saved;
     }
 
     /** Copies how to reach this person (email, name, roles, language) for notifications. */

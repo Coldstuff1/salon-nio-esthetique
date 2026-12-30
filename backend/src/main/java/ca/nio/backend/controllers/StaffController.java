@@ -2,6 +2,7 @@ package ca.nio.backend.controllers;
 
 import java.net.URI;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.Comparator;
 import java.util.List;
@@ -25,6 +26,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import ca.nio.backend.model.Availability;
+import ca.nio.backend.model.Customer;
 import ca.nio.backend.model.Employee;
 import ca.nio.backend.model.ProductOffering;
 import ca.nio.backend.model.ServiceOffering;
@@ -32,13 +34,20 @@ import ca.nio.backend.model.TimeOff;
 import ca.nio.backend.repositories.EmployeeRepository;
 import ca.nio.backend.services.BookingService;
 import ca.nio.backend.services.CurrentUserService;
+import ca.nio.backend.services.CustomerService;
 import ca.nio.backend.services.MediaService;
+import ca.nio.backend.services.NewCustomer;
+import ca.nio.backend.services.ProductSelection;
+import ca.nio.backend.services.ReserveCommand;
 import ca.nio.backend.services.StaffService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 
@@ -54,6 +63,7 @@ public class StaffController {
     private final CurrentUserService currentUser;
     private final StaffService staffService;
     private final BookingService bookingService;
+    private final CustomerService customerService;
     private final EmployeeRepository employees;
     private final MediaService mediaService;
     private final BookingViews views;
@@ -143,9 +153,62 @@ public class StaffController {
         return views.of(bookingService.schedule(currentUser.employee(jwt).getId(), from, to));
     }
 
+    /** Start times the employee can book for a customer, past their notice and horizon for clients. */
+    @GetMapping("/slots")
+    public List<Instant> slots(@AuthenticationPrincipal Jwt jwt, @RequestParam LocalDate date,
+                               @RequestParam @Size(max = 10) List<UUID> serviceIds) {
+        return bookingService.staffSlots(currentUser.employee(jwt).getId(), date, serviceIds);
+    }
+
+    /** Books the employee's own time for a customer, on file or new. */
+    @PostMapping("/bookings")
+    @ResponseStatus(HttpStatus.CREATED)
+    public BookingView book(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody StaffBookingRequest request) {
+        NewCustomerRequest entered = request.newCustomer();
+        return views.of(bookingService.reserveForCustomer(request.customerId(),
+                entered == null ? null : new NewCustomer(entered.displayName(), entered.phone(), entered.email()),
+                new ReserveCommand(currentUser.employee(jwt).getId(), request.startsAt(), request.serviceIds(),
+                        request.products(), request.notes())));
+    }
+
+    /** Finds customers of the whole salon. A POST, so names and phone numbers stay out of URLs and logs. */
+    @PostMapping("/customers/search")
+    public List<CustomerMatch> searchCustomers(@AuthenticationPrincipal Jwt jwt,
+                                               @Valid @RequestBody CustomerSearchRequest request) {
+        currentUser.employee(jwt); // refuses deactivated employees
+        return customerService.search(request.text()).stream().map(CustomerMatch::of).toList();
+    }
+
     private StaffProfile profile(Employee employee) {
         return StaffProfile.of(employee, mediaService.url(employee.getPhotoId()),
                 bookingService.defaultBookingHorizonDays());
+    }
+
+    /** Exactly one of {@code customerId} and {@code newCustomer} is given. */
+    public record StaffBookingRequest(@Nullable UUID customerId, @Valid @Nullable NewCustomerRequest newCustomer,
+                                      @NotNull Instant startsAt,
+                                      @NotEmpty @Size(max = 10) List<UUID> serviceIds,
+                                      @Size(max = 10) @Nullable List<@Valid ProductSelection> products,
+                                      @Size(max = 1000) @Nullable String notes) {
+    }
+
+    public record NewCustomerRequest(@NotBlank @Size(max = 120) String displayName,
+                                     @NotBlank @Size(max = 30)
+                                     @Pattern(regexp = "[+(\\-. ]*[0-9][0-9+()\\-. ]*") String phone,
+                                     @Email @Size(max = 255) @Nullable String email) {
+    }
+
+    /** @param text part of a name, email or phone number */
+    public record CustomerSearchRequest(@NotBlank @Size(min = 3, max = 120) String text) {
+    }
+
+    public record CustomerMatch(UUID id, String displayName, @Nullable String email, @Nullable String phone) {
+
+        static CustomerMatch of(Customer customer) {
+            return new CustomerMatch(customer.getId(), customer.getDisplayName(), customer.getEmail(),
+                    customer.getPhone());
+        }
+
     }
 
     public record PhotoRequest(@NotNull UUID mediaId) {

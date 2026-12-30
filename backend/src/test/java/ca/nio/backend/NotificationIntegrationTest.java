@@ -102,6 +102,21 @@ class NotificationIntegrationTest {
     }
 
     @Test
+    void bookingForACustomerOnlyNotifiesTheCustomer() throws Exception {
+        mockMvc.perform(get("/api/me").with(customer())).andExpect(status().isOk());
+        send(post("/api/staff/me/bookings"), employee(), Map.of("customerId", customerId,
+                "startsAt", at(9), "serviceIds", List.of(facial.getId())))
+                .andExpect(status().isCreated());
+
+        awaitCount(customer(), 1);
+        mockMvc.perform(get("/api/me/notifications").with(customer()))
+                .andExpect(jsonPath("$[0].type").value("BOOKING_CONFIRMED"));
+        // written in the same transaction as the client's, had there been one
+        mockMvc.perform(get("/api/me/notifications").with(employee()))
+                .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
     void readingClearsTheUnreadCount() throws Exception {
         book();
         await().untilAsserted(() -> mockMvc.perform(get("/api/me/notifications/unread-count").with(customer()))

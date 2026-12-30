@@ -301,7 +301,8 @@ The salon collects names, emails, phone numbers and booking notes, which can hol
 skin conditions). Not legal advice: confirm against the guidance of the Commission d'accès à l'information.
 
 - [ ] Publish a privacy policy (French and English), linked from the site footer and the registration page:
-      what is collected and why, who can see it (the employee you book with, admins), how long it is kept, the
+      what is collected and why, who can see it (admins and every employee: they can search all customers'
+      names, emails and phone numbers to book for them), how long it is kept, the
       service providers involved (hosting, email, reCAPTCHA by Google, storage), and how to make a request.
 - [ ] Name the person responsible for the protection of personal information (by default the business owner)
       and publish their contact details on the site.
@@ -319,3 +320,5 @@ skin conditions). Not legal advice: confirm against the guidance of the Commissi
       DELETE FROM push_subscription WHERE recipient_id = '<user id>';
       DELETE FROM notification_recipient WHERE id = '<user id>';
       ```
+      Customers an employee entered while booking by phone have no Keycloak user: find their id with
+      `SELECT id FROM customer WHERE created_by IS NOT NULL AND phone = '…'` and run only the SQL.

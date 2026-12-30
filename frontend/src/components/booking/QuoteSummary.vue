@@ -6,6 +6,7 @@ import { formatDate, formatDuration, formatPrice, formatTime } from '@/utils/for
 
 /** The booking so far: with whom, when, what, and the price from the live quote. */
 defineProps<{
+  title?: string
   employeeName?: string
   quote?: Schemas['Quote']
   startsAt?: string
@@ -18,7 +19,7 @@ const { locale, localize } = useLocale()
 
 <template>
   <div class="flex flex-col gap-5 border border-line bg-surface p-6">
-    <h2 class="display-caps text-xl">{{ t('booking.summary') }}</h2>
+    <h2 class="display-caps text-xl">{{ title ?? t('booking.summary') }}</h2>
 
     <dl class="flex flex-col gap-3 text-sm">
       <div v-if="employeeName" class="flex justify-between gap-4">

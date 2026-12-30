@@ -167,7 +167,12 @@ const dialogOpen = ref(false)
       </div>
 
       <section class="flex flex-col gap-6">
-        <h2 class="display-caps text-2xl">{{ formatDate(salonInstant(day, '12:00'), locale) }}</h2>
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <h2 class="display-caps text-2xl">{{ formatDate(salonInstant(day, '12:00'), locale) }}</h2>
+          <BaseButton size="sm" :to="{ name: 'staff-book', query: day > today ? { day } : {} }">
+            {{ t('staff.book.new') }}
+          </BaseButton>
+        </div>
         <BaseAlert v-if="actionError" tone="danger">{{ actionError }}</BaseAlert>
         <RequestState
           :loading="loading"

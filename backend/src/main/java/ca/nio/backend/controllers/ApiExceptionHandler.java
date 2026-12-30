@@ -88,6 +88,10 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
             return problem(HttpStatus.CONFLICT, "Another product already uses that SKU", ErrorCode.SKU_TAKEN,
                     Map.of());
         }
+        if (message.contains("customer_entered_email_idx")) {
+            return problem(HttpStatus.CONFLICT, "A customer with that email is already on file",
+                    ErrorCode.CUSTOMER_EXISTS, Map.of());
+        }
         return problem(HttpStatus.CONFLICT, "Request conflicts with existing data", ErrorCode.DATA_CONFLICT,
                 Map.of());
     }

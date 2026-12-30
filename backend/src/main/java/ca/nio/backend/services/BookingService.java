@@ -18,8 +18,10 @@ import ca.nio.backend.model.BookingCancelled;
 import ca.nio.backend.model.BookingProductLine;
 import ca.nio.backend.model.BookingReserved;
 import ca.nio.backend.model.BookingStatus;
+import ca.nio.backend.model.Customer;
 import ca.nio.backend.model.Employee;
 import ca.nio.backend.repositories.BookingRepository;
+import ca.nio.backend.repositories.CustomerRepository;
 import ca.nio.backend.repositories.EmployeeRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -33,6 +35,8 @@ public class BookingService {
 
     private final BookingRepository bookings;
     private final EmployeeRepository employees;
+    private final CustomerRepository customers;
+    private final CustomerService customerService;
     private final PriceCalculator priceCalculator;
     private final AvailabilityService availability;
     private final ApplicationEventPublisher events;
@@ -56,31 +60,36 @@ public class BookingService {
     @Transactional(readOnly = true)
     public List<Instant> freeSlots(UUID employeeId, LocalDate date, List<UUID> serviceIds) {
         Employee employee = activeEmployee(employeeId);
-        Quote quote = priceCalculator.quote(employee, serviceIds, List.of());
-        if (availability.fullOn(employee, date, serviceIds).isPresent()) {
-            return List.of();
-        }
         Instant now = Instant.now();
         Instant earliest = now.plus(Duration.ofHours(employee.getBookingNoticeHours()));
         Instant horizon = now.plus(Duration.ofDays(bookingHorizonDays(employee)));
-        return availability.freeSlots(employee, date, quote.totalDurationMinutes()).stream()
+        return openSlots(employee, date, serviceIds).stream()
                 .filter(slot -> !slot.isBefore(earliest) && !slot.isAfter(horizon))
                 .toList();
     }
 
+    /** The employee's openings for their own use, whatever notice and horizon they set for clients. */
+    @Transactional(readOnly = true)
+    public List<Instant> staffSlots(UUID employeeId, LocalDate date, List<UUID> serviceIds) {
+        return openSlots(activeEmployee(employeeId), date, serviceIds);
+    }
+
+    private List<Instant> openSlots(Employee employee, LocalDate date, List<UUID> serviceIds) {
+        Quote quote = priceCalculator.quote(employee, serviceIds, List.of());
+        if (availability.fullOn(employee, date, serviceIds).isPresent()) {
+            return List.of();
+        }
+        return availability.freeSlots(employee, date, quote.totalDurationMinutes());
+    }
+
     /**
-     * Books the slot and holds product stock. The {@code booking_no_overlap} constraint is the final guard
-     * against two concurrent reservations of the same time. For treatments with a daily limit, touching the
-     * employee locks their row until commit before that day's bookings are counted, so a concurrent reservation
-     * waits and then counts this one. Clients can only hold a few upcoming bookings, between the employee's
-     * minimum notice and booking horizon; two simultaneous requests can overshoot that cap by one, which is fine.
+     * A client books for themselves. They can only hold a few upcoming bookings, between the employee's minimum
+     * notice and booking horizon; two simultaneous requests can overshoot that cap by one, which is fine.
      */
     @Transactional
     public Booking reserve(UUID customerId, ReserveCommand command) {
         Employee employee = activeEmployee(command.employeeId());
-        if (command.startsAt() == null || !command.startsAt().isAfter(Instant.now())) {
-            throw new InvalidRequestException(ErrorCode.START_IN_PAST, "Start time must be in the future");
-        }
+        requireFuture(command.startsAt());
         int noticeHours = employee.getBookingNoticeHours();
         if (command.startsAt().isBefore(Instant.now().plus(Duration.ofHours(noticeHours)))) {
             throw new InvalidRequestException(ErrorCode.TOO_SOON, "Bookings need at least "
@@ -96,6 +105,35 @@ public class BookingService {
             throw new ConflictException(ErrorCode.TOO_MANY_BOOKINGS, "Clients can hold at most "
                     + salon.maxUpcomingBookings() + " upcoming bookings", Map.of("max", salon.maxUpcomingBookings()));
         }
+        return book(employee, customerId, command, customerId);
+    }
+
+    /**
+     * An employee books their own time for a customer, e.g. over the phone: someone on file, or someone new, who
+     * is only kept if the booking goes through. The limits on what clients can book don't apply.
+     */
+    @Transactional
+    public Booking reserveForCustomer(@Nullable UUID customerId, @Nullable NewCustomer newCustomer,
+                                      ReserveCommand command) {
+        if ((customerId == null) == (newCustomer == null)) {
+            throw new InvalidRequestException(ErrorCode.INVALID_REQUEST,
+                    "Give either an existing customer or a new one");
+        }
+        Employee employee = activeEmployee(command.employeeId());
+        requireFuture(command.startsAt());
+        Customer customer = customerId == null ? customerService.enter(employee.getId(), newCustomer)
+                : customers.findById(customerId).orElseThrow(() -> new NotFoundException(
+                        ErrorCode.CUSTOMER_NOT_FOUND, "Customer " + customerId + " not found"));
+        return book(employee, customer.getId(), command, employee.getId());
+    }
+
+    /**
+     * Books the slot and holds product stock. The {@code booking_no_overlap} constraint is the final guard
+     * against two concurrent reservations of the same time. For treatments with a daily limit, touching the
+     * employee locks their row until commit before that day's bookings are counted, so a concurrent reservation
+     * waits and then counts this one.
+     */
+    private Booking book(Employee employee, UUID customerId, ReserveCommand command, UUID bookedBy) {
         Quote quote = priceCalculator.quote(employee, command.serviceIds(), command.products());
         Instant startsAt = command.startsAt();
         Instant endsAt = startsAt.plus(Duration.ofMinutes(quote.totalDurationMinutes()));
@@ -131,7 +169,8 @@ public class BookingService {
 
         Booking booking = bookings.save(new Booking(customerId, employee.getId(), startsAt, endsAt,
                 quote.services(), new HashSet<>(quote.products()), command.notes()));
-        events.publishEvent(new BookingReserved(booking.getId(), customerId, employee.getId(), startsAt));
+        events.publishEvent(new BookingReserved(booking.getId(), customerId, employee.getId(), startsAt,
+                bookedBy));
         return booking;
     }
 
@@ -202,6 +241,12 @@ public class BookingService {
         return employees.findById(employeeId)
                 .filter(Employee::isActive)
                 .orElseThrow(() -> new NotFoundException(ErrorCode.EMPLOYEE_NOT_FOUND, "Employee " + employeeId + " not found"));
+    }
+
+    private static void requireFuture(@Nullable Instant startsAt) {
+        if (startsAt == null || !startsAt.isAfter(Instant.now())) {
+            throw new InvalidRequestException(ErrorCode.START_IN_PAST, "Start time must be in the future");
+        }
     }
 
     private static void requireRange(Instant from, Instant to) {

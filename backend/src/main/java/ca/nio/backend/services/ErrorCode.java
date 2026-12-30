@@ -31,6 +31,7 @@ public enum ErrorCode {
     CANCEL_AFTER_START,
     BOOKING_CLOSED,
     INVALID_OUTCOME,
+    CUSTOMER_EXISTS,
     TOO_MANY_BOOKINGS,
     TOO_FAR_AHEAD,
     TOO_SOON,
@@ -62,6 +63,7 @@ public enum ErrorCode {
 
     // missing things
     BOOKING_NOT_FOUND,
+    CUSTOMER_NOT_FOUND,
     EMPLOYEE_NOT_FOUND,
     SERVICE_NOT_FOUND,
     PRODUCT_NOT_FOUND,

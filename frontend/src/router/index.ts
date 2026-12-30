@@ -121,6 +121,12 @@ export const router = createRouter({
           meta: { title: 'pages.staffSchedule' },
         },
         {
+          path: 'book',
+          name: 'staff-book',
+          component: () => import('@/views/staff/StaffBookView.vue'),
+          meta: { title: 'pages.staffBook' },
+        },
+        {
           path: 'profile',
           name: 'staff-profile',
           component: () => import('@/views/staff/StaffProfileView.vue'),

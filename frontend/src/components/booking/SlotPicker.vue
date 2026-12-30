@@ -20,6 +20,8 @@ const props = defineProps<{
   horizonDays: number
   day?: string
   startsAt?: string
+  /** the employee's own openings, past the notice and horizon they set for clients */
+  staff?: boolean
 }>()
 const emit = defineEmits<{ 'update:day': [day: string]; 'update:startsAt': [startsAt: string] }>()
 
@@ -47,11 +49,12 @@ async function load() {
   const requested = days.value
   try {
     const results = await Promise.all(
-      requested.map((date) =>
-        api.GET('/api/public/employees/{id}/slots', {
-          params: { path: { id: props.employeeId }, query: { date, serviceIds: props.serviceIds } },
-        }),
-      ),
+      requested.map((date) => {
+        const query = { date, serviceIds: props.serviceIds }
+        return props.staff
+          ? api.GET('/api/staff/me/slots', { params: { query } })
+          : api.GET('/api/public/employees/{id}/slots', { params: { path: { id: props.employeeId }, query } })
+      }),
     )
     if (requested !== days.value) return // the week changed while loading
     const failed = results.find((r) => !r.data)

@@ -453,6 +453,181 @@ class BookingFlowIntegrationTest {
         }
     }
 
+    @Test
+    void employeesBookForACustomerOnFile() throws Exception {
+        String name = "Hélène " + UUID.randomUUID();
+        send(put("/api/me/profile"), customer(), Map.of("displayName", name, "phone", "(514) 555-0142"))
+                .andExpect(status().isOk());
+
+        search(name.replace("Hélène", "helene"))
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].id").value(customerId.toString()))
+                .andExpect(jsonPath("$[0].phone").value("(514) 555-0142"));
+        search("+1 514-555-0142")
+                .andExpect(jsonPath("$[?(@.id == '" + customerId + "')]").exists());
+        send(post("/api/staff/me/customers/search"), employee(), Map.of("text", "he"))
+                .andExpect(status().isBadRequest());
+
+        staffBook(Map.of("customerId", customerId), at(9, 0), 1)
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.customerName").value(name))
+                .andExpect(jsonPath("$.employeeId").value(employeeId.toString()));
+        assertThat(stock()).isEqualTo(2);
+        mockMvc.perform(get("/api/bookings/mine").with(customer()))
+                .andExpect(jsonPath("$.length()").value(1));
+    }
+
+    @Test
+    void employeesBookForSomeoneNew() throws Exception {
+        staffBook(Map.of("newCustomer", Map.of("displayName", "Line Roy", "phone", "514 555-0100")), at(9, 0), 0)
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.customerName").value("Line Roy"))
+                .andExpect(jsonPath("$.customerPhone").value("514 555-0100"));
+
+        staffBook(Map.of("newCustomer", Map.of("displayName", "Line Roy", "phone", " ")), at(10, 0), 0)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("validation"))
+                .andExpect(jsonPath("$.fields[0]").value("newCustomer.phone"));
+    }
+
+    @Test
+    void employeesNameExactlyOneCustomer() throws Exception {
+        staffBook(Map.of(), at(9, 0), 0).andExpect(status().isBadRequest());
+        staffBook(Map.of("customerId", UUID.randomUUID(),
+                "newCustomer", Map.of("displayName", "Line Roy", "phone", "514 555-0100")), at(9, 0), 0)
+                .andExpect(status().isBadRequest());
+        staffBook(Map.of("customerId", UUID.randomUUID()), at(9, 0), 0)
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("customer-not-found"));
+    }
+
+    @Test
+    void employeesBookPastTheClientLimits() throws Exception {
+        workEveryMorning();
+        setNotice(employee(), 72).andExpect(status().isOk());
+        setHorizon(employee(), 7).andExpect(status().isOk());
+        LocalDate tomorrow = LocalDate.now(ZONE).plusDays(1);
+        LocalDate far = tomorrow.plusDays(200);
+        mockMvc.perform(get("/api/me").with(customer())).andExpect(status().isOk());
+
+        expectSlots(tomorrow, 0);
+        expectSlots(far, 0);
+        for (LocalDate date : List.of(tomorrow, far)) {
+            mockMvc.perform(get("/api/staff/me/slots").with(employee())
+                            .param("date", date.toString()).param("serviceIds", facial.getId().toString()))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.length()").value(9));
+            // more than the three upcoming bookings a client can hold
+            for (int hour = 9; hour < 12; hour++) {
+                staffBook(Map.of("customerId", customerId),
+                        ZonedDateTime.of(date, LocalTime.of(hour, 0), ZONE).toInstant(), 0)
+                        .andExpect(status().isCreated());
+            }
+        }
+    }
+
+    @Test
+    void employeesStillCantOverbookThemselves() throws Exception {
+        send(put("/api/staff/me/service-offerings/" + facial.getId()), employee(),
+                Map.of("priceCents", 8000, "durationMinutes", 60, "dailyLimit", 1))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/me").with(customer())).andExpect(status().isOk());
+        Map<String, Object> who = Map.of("customerId", customerId);
+
+        staffBook(who, Instant.now().minusSeconds(60), 0)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("start-in-past"));
+        staffBook(who, at(13, 0), 0)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("outside-working-hours"));
+        staffBook(who, at(9, 0), 4)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("out-of-stock"));
+        staffBook(who, at(9, 0), 0).andExpect(status().isCreated());
+        staffBook(who, at(9, 30), 0)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("slot-taken"));
+        staffBook(who, at(10, 0), 0)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("daily-limit-reached"));
+    }
+
+    @Test
+    void aRefusedBookingLeavesNoNewCustomer() throws Exception {
+        book(at(9, 0), 0).andExpect(status().isCreated());
+        String email = email();
+
+        staffBook(newCustomer(email), at(9, 0), 0)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("slot-taken"));
+        search(email).andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void refusesANewCustomerWhoseEmailIsOnFile() throws Exception {
+        String email = email();
+        staffBook(newCustomer(email), at(9, 0), 0).andExpect(status().isCreated());
+
+        staffBook(newCustomer(email.toUpperCase()), at(10, 0), 0)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("customer-exists"));
+    }
+
+    @Test
+    void signingUpWithTheSameVerifiedEmailTakesOverTheBookings() throws Exception {
+        String email = email();
+        staffBook(newCustomer(email), at(9, 0), 0).andExpect(status().isCreated());
+
+        // anyone can type an address; only a verified one proves who they are
+        UUID stranger = UUID.randomUUID();
+        mockMvc.perform(get("/api/me").with(client(stranger, email, false))).andExpect(status().isOk());
+        mockMvc.perform(get("/api/bookings/mine").with(client(stranger, email, false)))
+                .andExpect(jsonPath("$.length()").value(0));
+
+        JwtRequestPostProcessor owner = client(customerId, email.toUpperCase(), true);
+        mockMvc.perform(get("/api/me").with(owner)).andExpect(status().isOk());
+        mockMvc.perform(get("/api/bookings/mine").with(owner))
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].customerId").value(customerId.toString()));
+        mockMvc.perform(get("/api/me/profile").with(owner))
+                .andExpect(jsonPath("$.phone").value("514 555-0100"));
+        search(email).andExpect(jsonPath("$[?(@.displayName == 'Line Roy')]").isEmpty());
+    }
+
+    private static String email() {
+        return "line-" + UUID.randomUUID() + "@example.com";
+    }
+
+    private static Map<String, Object> newCustomer(String email) {
+        return Map.of("newCustomer", Map.of("displayName", "Line Roy", "phone", "514 555-0100", "email", email));
+    }
+
+    private ResultActions search(String text) throws Exception {
+        return send(post("/api/staff/me/customers/search"), employee(), Map.of("text", text))
+                .andExpect(status().isOk());
+    }
+
+    /** @param who the {@code customerId} or {@code newCustomer} part of the request */
+    private ResultActions staffBook(Map<String, Object> who, Instant startsAt, int creams) throws Exception {
+        Map<String, Object> body = new java.util.HashMap<>(who);
+        body.put("startsAt", startsAt);
+        body.put("serviceIds", List.of(facial.getId()));
+        body.put("products", creams == 0 ? List.of()
+                : List.of(Map.of("productId", cream.getId(), "quantity", creams)));
+        return send(post("/api/staff/me/bookings"), employee(), body);
+    }
+
+    private static JwtRequestPostProcessor client(UUID subject, String email, boolean verified) {
+        return jwt()
+                .jwt(token -> token
+                        .subject(subject.toString())
+                        .claim("preferred_username", "client-" + subject)
+                        .claim("email", email)
+                        .claim("email_verified", verified)
+                        .claim("realm_access", Map.of("roles", List.of("client"))))
+                .authorities(new KeycloakJwtAuthenticationConverter()::authorities);
+    }
+
     /** Opens 9:00 to 12:00 every day, for tests that book in the next few days. */
     private void workEveryMorning() throws Exception {
         send(put("/api/staff/me/availability"), employee(), IntStream.rangeClosed(1, 7)

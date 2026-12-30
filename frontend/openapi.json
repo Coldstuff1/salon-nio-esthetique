@@ -1829,6 +1829,145 @@
         }
       }
     },
+    "/api/staff/me/customers/search" : {
+      "post" : {
+        "tags" : [ "staff-controller" ],
+        "operationId" : "searchCustomers",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CustomerSearchRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CustomerMatch"
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Forbidden",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflict",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/staff/me/bookings" : {
+      "post" : {
+        "tags" : [ "staff-controller" ],
+        "operationId" : "book",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StaffBookingRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BookingView"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Forbidden",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflict",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/public/unsubscribe" : {
       "post" : {
         "tags" : [ "public-controller" ],
@@ -2989,6 +3128,90 @@
         }
       }
     },
+    "/api/staff/me/slots" : {
+      "get" : {
+        "tags" : [ "staff-controller" ],
+        "operationId" : "slots",
+        "parameters" : [ {
+          "name" : "date",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "serviceIds",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 10,
+            "minItems" : 0
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "type" : "string",
+                    "format" : "date-time"
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Forbidden",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflict",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/staff/me/schedule" : {
       "get" : {
         "tags" : [ "staff-controller" ],
@@ -3433,7 +3656,7 @@
     "/api/public/employees/{id}/slots" : {
       "get" : {
         "tags" : [ "public-controller" ],
-        "operationId" : "slots",
+        "operationId" : "slots_1",
         "parameters" : [ {
           "name" : "id",
           "in" : "path",
@@ -4865,15 +5088,58 @@
         },
         "required" : [ "endsAt", "startsAt" ]
       },
-      "Unsubscribed" : {
+      "CustomerSearchRequest" : {
         "type" : "object",
         "properties" : {
-          "type" : {
+          "text" : {
             "type" : "string",
-            "enum" : [ "BOOKING_CONFIRMED", "BOOKING_CANCELLED", "BOOKING_REMINDER", "STAFF_BOOKING_CREATED", "STAFF_BOOKING_CANCELLED", "STAFF_DAILY_AGENDA", "STAFF_BOOKING_OPEN", "LATE_CANCELLATION", "BUG_REPORT_SUBMITTED", "BUG_REPORT_CLOSED" ]
+            "maxLength" : 120,
+            "minLength" : 3
           }
         },
-        "required" : [ "type" ]
+        "required" : [ "text" ]
+      },
+      "CustomerMatch" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "email" : {
+            "type" : [ "string", "null" ]
+          },
+          "phone" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "displayName", "id" ]
+      },
+      "NewCustomerRequest" : {
+        "type" : "object",
+        "properties" : {
+          "displayName" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "phone" : {
+            "type" : "string",
+            "maxLength" : 30,
+            "minLength" : 0,
+            "pattern" : "[+(\\-. ]*[0-9][0-9+()\\-. ]*"
+          },
+          "email" : {
+            "type" : [ "string", "null" ],
+            "format" : "email",
+            "maxLength" : 255,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "displayName", "phone" ]
       },
       "ProductSelection" : {
         "type" : "object",
@@ -4891,12 +5157,19 @@
         },
         "required" : [ "productId", "quantity" ]
       },
-      "QuoteRequest" : {
+      "StaffBookingRequest" : {
         "type" : "object",
         "properties" : {
-          "employeeId" : {
-            "type" : "string",
+          "customerId" : {
+            "type" : [ "string", "null" ],
             "format" : "uuid"
+          },
+          "newCustomer" : {
+            "$ref" : "#/components/schemas/NewCustomerRequest"
+          },
+          "startsAt" : {
+            "type" : "string",
+            "format" : "date-time"
           },
           "serviceIds" : {
             "type" : "array",
@@ -4914,9 +5187,14 @@
             },
             "maxItems" : 10,
             "minItems" : 0
+          },
+          "notes" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 1000,
+            "minLength" : 0
           }
         },
-        "required" : [ "employeeId", "serviceIds" ]
+        "required" : [ "serviceIds", "startsAt" ]
       },
       "BookingProductLine" : {
         "type" : "object",
@@ -4959,6 +5237,104 @@
           }
         },
         "required" : [ "durationMinutes", "nameSnapshot", "priceCents", "serviceTypeId" ]
+      },
+      "BookingView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "customerId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "customerName" : {
+            "type" : "string"
+          },
+          "customerEmail" : {
+            "type" : [ "string", "null" ]
+          },
+          "customerPhone" : {
+            "type" : [ "string", "null" ]
+          },
+          "employeeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "employeeName" : {
+            "type" : "string"
+          },
+          "startsAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "endsAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "RESERVED", "COMPLETED", "CANCELLED", "NO_SHOW" ]
+          },
+          "subtotalCents" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "notes" : {
+            "type" : [ "string", "null" ]
+          },
+          "services" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BookingServiceLine"
+            }
+          },
+          "products" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BookingProductLine"
+            }
+          }
+        },
+        "required" : [ "customerId", "customerName", "employeeId", "employeeName", "endsAt", "id", "products", "services", "startsAt", "status", "subtotalCents" ]
+      },
+      "Unsubscribed" : {
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "type" : "string",
+            "enum" : [ "BOOKING_CONFIRMED", "BOOKING_CANCELLED", "BOOKING_REMINDER", "STAFF_BOOKING_CREATED", "STAFF_BOOKING_CANCELLED", "STAFF_DAILY_AGENDA", "STAFF_BOOKING_OPEN", "LATE_CANCELLATION", "BUG_REPORT_SUBMITTED", "BUG_REPORT_CLOSED" ]
+          }
+        },
+        "required" : [ "type" ]
+      },
+      "QuoteRequest" : {
+        "type" : "object",
+        "properties" : {
+          "employeeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "serviceIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 10,
+            "minItems" : 0
+          },
+          "products" : {
+            "type" : [ "array", "null" ],
+            "items" : {
+              "$ref" : "#/components/schemas/ProductSelection"
+            },
+            "maxItems" : 10,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "employeeId", "serviceIds" ]
       },
       "Quote" : {
         "type" : "object",
@@ -5110,67 +5486,6 @@
           }
         },
         "required" : [ "employeeId", "serviceIds", "startsAt" ]
-      },
-      "BookingView" : {
-        "type" : "object",
-        "properties" : {
-          "id" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "customerId" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "customerName" : {
-            "type" : "string"
-          },
-          "customerEmail" : {
-            "type" : [ "string", "null" ]
-          },
-          "customerPhone" : {
-            "type" : [ "string", "null" ]
-          },
-          "employeeId" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "employeeName" : {
-            "type" : "string"
-          },
-          "startsAt" : {
-            "type" : "string",
-            "format" : "date-time"
-          },
-          "endsAt" : {
-            "type" : "string",
-            "format" : "date-time"
-          },
-          "status" : {
-            "type" : "string",
-            "enum" : [ "RESERVED", "COMPLETED", "CANCELLED", "NO_SHOW" ]
-          },
-          "subtotalCents" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "notes" : {
-            "type" : [ "string", "null" ]
-          },
-          "services" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/BookingServiceLine"
-            }
-          },
-          "products" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/BookingProductLine"
-            }
-          }
-        },
-        "required" : [ "customerId", "customerName", "employeeId", "employeeName", "endsAt", "id", "products", "services", "startsAt", "status", "subtotalCents" ]
       },
       "EmployeeRequest" : {
         "type" : "object",
