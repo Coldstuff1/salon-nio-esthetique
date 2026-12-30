@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { api } from '@/api/http'
+import { api, type Schemas } from '@/api/http'
 import { problemMessage } from '@/api/problem'
 import PageSection from '@/components/layout/PageSection.vue'
 import BaseAlert from '@/components/ui/BaseAlert.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
+import BaseSelect from '@/components/ui/BaseSelect.vue'
 import RequestState from '@/components/ui/RequestState.vue'
 import { fieldClasses } from '@/components/ui/fieldClasses'
 import { useRequest } from '@/composables/useRequest'
@@ -14,7 +15,8 @@ import { formatWeekday } from '@/utils/format'
 
 /**
  * The employee's usual week: one or more time ranges per day (e.g. around a lunch break), saved all at once.
- * Clients can only book inside these hours; time off removes days from them.
+ * Clients can only book inside these hours; time off removes days from them. How far ahead they can book is
+ * saved on its own.
  */
 interface Window {
   key: number
@@ -27,6 +29,56 @@ const { locale } = useLocale()
 
 const { data: profile, loading, error, reload } = useRequest(() => api.GET('/api/staff/me'))
 
+/** How many days ahead clients can book; 0 stands for the salon's default. */
+const horizon = ref(0)
+const savedHorizon = ref(0)
+const horizonDirty = computed(() => horizon.value !== savedHorizon.value)
+function resetHorizon(p: Schemas['StaffProfile']) {
+  horizon.value = savedHorizon.value = p.bookingHorizonDays ?? 0
+}
+const horizonOptions = computed(() => {
+  const options = [
+    { value: 0, label: t('staff.horizon.default', { days: profile.value?.defaultBookingHorizonDays }) },
+    { value: 7, label: t('staff.horizon.weeks', 1) },
+    { value: 14, label: t('staff.horizon.weeks', 2) },
+    { value: 30, label: t('staff.horizon.months', 1) },
+    { value: 60, label: t('staff.horizon.months', 2) },
+    { value: 90, label: t('staff.horizon.months', 3) },
+    { value: 180, label: t('staff.horizon.months', 6) },
+    { value: 365, label: t('staff.horizon.months', 12) },
+  ]
+  // a limit set through the API may not be one of these
+  if (!options.some((o) => o.value === savedHorizon.value)) {
+    options.push({ value: savedHorizon.value, label: t('staff.horizon.days', savedHorizon.value) })
+  }
+  return options
+})
+
+const savingHorizon = ref(false)
+const horizonNotice = ref<{ tone: 'success' | 'danger'; text: string }>()
+async function saveHorizon() {
+  savingHorizon.value = true
+  horizonNotice.value = undefined
+  try {
+    const {
+      data,
+      error: problem,
+      response,
+    } = await api.PUT('/api/staff/me/booking-horizon', { body: { days: horizon.value || null } })
+    if (data) {
+      // not `profile`: that would reset hours being edited
+      resetHorizon(data)
+      horizonNotice.value = { tone: 'success', text: t('staff.horizon.saved') }
+    } else {
+      horizonNotice.value = { tone: 'danger', text: problemMessage(problem, response) }
+    }
+  } catch (e) {
+    horizonNotice.value = { tone: 'danger', text: problemMessage(e) }
+  } finally {
+    savingHorizon.value = false
+  }
+}
+
 const days = [1, 2, 3, 4, 5, 6, 7]
 let nextKey = 0
 const week = ref<Record<number, Window[]>>({})
@@ -36,6 +88,8 @@ const snapshot = () =>
   JSON.stringify(days.map((d) => (week.value[d] ?? []).map((w) => [w.startTime, w.endTime])))
 
 watch(profile, (p) => {
+  // saving the hours shouldn't drop a limit picked but not saved yet
+  if (p && !horizonDirty.value) resetHorizon(p)
   const next: Record<number, Window[]> = {}
   for (const window of p?.availability ?? []) {
     ;(next[window.dayOfWeek] ??= []).push({
@@ -164,6 +218,26 @@ async function save() {
           </BaseButton>
           <span v-if="dirty" class="text-sm text-ink-muted">{{ t('staff.unsaved') }}</span>
         </div>
+
+        <form
+          class="flex flex-col gap-5 border-t border-line-soft pt-8"
+          @submit.prevent="saveHorizon"
+        >
+          <BaseSelect
+            v-model="horizon"
+            :label="t('staff.horizon.label')"
+            :hint="t('staff.horizon.hint')"
+            :options="horizonOptions"
+            :disabled="savingHorizon"
+          />
+          <BaseAlert v-if="horizonNotice" :tone="horizonNotice.tone">{{ horizonNotice.text }}</BaseAlert>
+          <div class="flex items-center gap-4">
+            <BaseButton type="submit" :loading="savingHorizon" :disabled="!horizonDirty">
+              {{ t('common.save') }}
+            </BaseButton>
+            <span v-if="horizonDirty" class="text-sm text-ink-muted">{{ t('staff.unsaved') }}</span>
+          </div>
+        </form>
       </div>
     </RequestState>
   </PageSection>

@@ -10,7 +10,7 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  * @param zone                time zone the employees' weekly hours are expressed in
  * @param slotStepMinutes     spacing between bookable start times offered to customers
  * @param maxUpcomingBookings reservations a client can hold at once, so one account can't fill the calendar
- * @param bookingHorizon      how far ahead clients can book
+ * @param bookingHorizon      how far ahead clients can book employees who haven't set their own limit
  * @param maxBugReportsPerDay reports one person can send in 24 hours, so one account can't flood the admins
  * @param lateCancellationNotice a client cancelling closer than this to the start time is reported to the admins
  */

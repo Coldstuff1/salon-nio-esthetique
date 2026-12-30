@@ -196,6 +196,7 @@
     "chooseTime": "Choose a time",
     "openings": "no openings | 1 opening | {n} openings",
     "noOpeningsThisWeek": "No openings this week. Try the next one.",
+    "noOpeningsLastWeek": "No openings this week. Bookings open {days} days ahead.",
     "summary": "Your appointment",
     "with": "With",
     "withName": "with {name}",
@@ -429,6 +430,15 @@
       "endBeforeStart": "The end must come after the start.",
       "overlap": "This range overlaps the previous one.",
       "saved": "Hours saved."
+    },
+    "horizon": {
+      "label": "How far ahead clients can book",
+      "hint": "Appointments already booked stay, even past a shorter limit.",
+      "default": "Salon default ({days} days)",
+      "days": "{n} day | {n} days",
+      "weeks": "{n} week | {n} weeks",
+      "months": "{n} month | {n} months",
+      "saved": "Booking limit saved."
     },
     "timeOff": {
       "upcoming": "Upcoming time off",

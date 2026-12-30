@@ -68,6 +68,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff/me/booking-horizon": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["setBookingHorizon"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/me/availability": {
         parameters: {
             query?: never;
@@ -785,6 +801,10 @@ export interface components {
             /** Format: uri */
             photoUrl?: string | null;
             active: boolean;
+            /** Format: int32 */
+            bookingHorizonDays?: number | null;
+            /** Format: int64 */
+            defaultBookingHorizonDays: number;
             availability: components["schemas"]["Availability"][];
             timeOff: components["schemas"]["TimeOff"][];
             serviceOfferings: components["schemas"]["ServiceOffering"][];
@@ -822,6 +842,10 @@ export interface components {
         PhotoRequest: {
             /** Format: uuid */
             mediaId: string;
+        };
+        BookingHorizonRequest: {
+            /** Format: int32 */
+            days?: number | null;
         };
         AvailabilityRequest: {
             /** Format: int32 */
@@ -1163,6 +1187,8 @@ export interface components {
             employee: components["schemas"]["EmployeeSummary"];
             services: components["schemas"]["ServiceView"][];
             products: components["schemas"]["ProductView"][];
+            /** Format: int64 */
+            bookingHorizonDays: number;
         };
         ProductView: {
             /** Format: uuid */
@@ -1541,6 +1567,66 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StaffProfile"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    setBookingHorizon: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookingHorizonRequest"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {

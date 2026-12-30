@@ -147,7 +147,8 @@ public class PublicController {
                 .map(o -> ProductView.of(productsById.get(o.productId()), o))
                 .sorted(Comparator.comparing((ProductView view) -> view.name().en()))
                 .toList();
-        return new EmployeeOfferings(summary(employee), services, productViews);
+        return new EmployeeOfferings(summary(employee), services, productViews,
+                bookingService.bookingHorizonDays(employee));
     }
 
     @GetMapping("/employees/{id}/slots")
@@ -270,8 +271,9 @@ public class PublicController {
 
     }
 
+    /** @param bookingHorizonDays how many days ahead clients can book the employee */
     public record EmployeeOfferings(EmployeeSummary employee, List<ServiceView> services,
-                                    List<ProductView> products) {
+                                    List<ProductView> products, long bookingHorizonDays) {
     }
 
 }

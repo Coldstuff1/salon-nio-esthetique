@@ -201,7 +201,8 @@ async function confirm() {
     } else if (response.status === 409 || response.status === 400) {
       // the time was taken meanwhile or is now past, or a product sold out: go back to what needs choosing
       const soldOut = problemCode(error) === 'out-of-stock'
-      if (soldOut) await loadOfferings()
+      // the employee may have shortened how far ahead they take bookings
+      if (soldOut || problemCode(error) === 'too-far-ahead') await loadOfferings()
       await draft.goTo(soldOut ? 'services' : 'time', { time: undefined })
       notice.value = problemMessage(error, response)
     } else {
@@ -307,14 +308,22 @@ const stepIndex = computed(() => bookingSteps.indexOf(step.value))
 
           <!-- 3. day and time -->
           <template v-else-if="step === 'time' && employeeId">
-            <SlotPicker
-              :employee-id="employeeId"
-              :service-ids="serviceIds"
-              :day="day"
-              :starts-at="startsAt"
-              @update:day="draft.update({ day: $event, time: undefined })"
-              @update:starts-at="choose({ time: $event })"
-            />
+            <RequestState
+              :loading="!offerings && !offeringsError"
+              :error="offeringsError"
+              @retry="loadOfferings"
+            >
+              <SlotPicker
+                v-if="offerings"
+                :employee-id="employeeId"
+                :service-ids="serviceIds"
+                :horizon-days="offerings.bookingHorizonDays"
+                :day="day"
+                :starts-at="startsAt"
+                @update:day="draft.update({ day: $event, time: undefined })"
+                @update:starts-at="choose({ time: $event })"
+              />
+            </RequestState>
             <div class="flex justify-end">
               <BaseButton :disabled="!startsAt" @click="draft.goTo('review')">{{
                 t('booking.next')

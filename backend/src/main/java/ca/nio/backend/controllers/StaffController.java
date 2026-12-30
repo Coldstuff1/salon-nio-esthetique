@@ -93,6 +93,13 @@ public class StaffController {
                 .toList()));
     }
 
+    /** Sets how far ahead clients can book this employee. */
+    @PutMapping("/booking-horizon")
+    public StaffProfile setBookingHorizon(@AuthenticationPrincipal Jwt jwt,
+                                          @Valid @RequestBody BookingHorizonRequest request) {
+        return profile(staffService.setBookingHorizon(currentUser.employee(jwt).getId(), request.days()));
+    }
+
     @PostMapping("/time-off")
     @ResponseStatus(HttpStatus.CREATED)
     public TimeOff addTimeOff(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody TimeOffRequest request) {
@@ -130,7 +137,8 @@ public class StaffController {
     }
 
     private StaffProfile profile(Employee employee) {
-        return StaffProfile.of(employee, mediaService.url(employee.getPhotoId()));
+        return StaffProfile.of(employee, mediaService.url(employee.getPhotoId()),
+                bookingService.defaultBookingHorizonDays());
     }
 
     public record PhotoRequest(@NotNull UUID mediaId) {
@@ -142,6 +150,10 @@ public class StaffController {
 
     public record AvailabilityRequest(@Min(1) @Max(7) int dayOfWeek, @NotNull LocalTime startTime,
                                       @NotNull LocalTime endTime) {
+    }
+
+    /** @param days how many days ahead clients can book; null for the salon's default */
+    public record BookingHorizonRequest(@Min(1) @Max(365) @Nullable Integer days) {
     }
 
     public record TimeOffRequest(@NotNull Instant startsAt, @NotNull Instant endsAt,
@@ -165,14 +177,19 @@ public class StaffController {
                                          @Nullable Boolean active) {
     }
 
+    /**
+     * @param bookingHorizonDays        the employee's own limit on how far ahead clients book; null for the default
+     * @param defaultBookingHorizonDays the salon's limit, for employees without their own
+     */
     public record StaffProfile(UUID id, String displayName, @Nullable String bio, @Nullable URI photoUrl,
                                boolean active,
+                               @Nullable Integer bookingHorizonDays, long defaultBookingHorizonDays,
                                List<Availability> availability, List<TimeOff> timeOff,
                                Set<ServiceOffering> serviceOfferings, Set<ProductOffering> productOfferings) {
 
-        static StaffProfile of(Employee employee, @Nullable URI photoUrl) {
+        static StaffProfile of(Employee employee, @Nullable URI photoUrl, long defaultBookingHorizonDays) {
             return new StaffProfile(employee.getId(), employee.getDisplayName(), employee.getBio(), photoUrl,
-                    employee.isActive(),
+                    employee.isActive(), employee.getBookingHorizonDays(), defaultBookingHorizonDays,
                     employee.getAvailability().stream()
                             .sorted(Comparator.comparingInt(Availability::dayOfWeek)
                                     .thenComparing(Availability::startTime))

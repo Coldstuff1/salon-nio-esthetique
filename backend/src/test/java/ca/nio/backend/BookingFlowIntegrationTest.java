@@ -335,6 +335,79 @@ class BookingFlowIntegrationTest {
                 .andExpect(jsonPath("$.code").value("validation"));
     }
 
+    @Test
+    void employeesShortenHowFarAheadClientsBook() throws Exception {
+        book(at(9, 0), 0).andExpect(status().isCreated());
+
+        setHorizon(employee(), 7)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.bookingHorizonDays").value(7))
+                .andExpect(jsonPath("$.defaultBookingHorizonDays").value(90));
+
+        book(at(10, 0), 0)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("too-far-ahead"))
+                .andExpect(jsonPath("$.params.days").value(7));
+        expectSlots(monday, 0);
+        expectPublicHorizon(7);
+        // the booking made before the change stays
+        mockMvc.perform(get("/api/bookings/mine").with(customer()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].status").value("RESERVED"));
+    }
+
+    @Test
+    void employeesExtendHowFarAheadClientsBookAndGoBackToTheDefault() throws Exception {
+        LocalDate farMonday = monday.plusWeeks(12);
+        setHorizon(employee(), 180).andExpect(status().isOk());
+
+        expectSlots(farMonday, 9);
+        book(ZonedDateTime.of(farMonday, LocalTime.of(9, 0), ZONE).toInstant(), 0)
+                .andExpect(status().isCreated());
+
+        setHorizon(employee(), null)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.bookingHorizonDays").isEmpty());
+        expectPublicHorizon(90);
+        expectSlots(farMonday, 0);
+        expectSlots(monday, 9);
+    }
+
+    @Test
+    void theBookingHorizonIsEachEmployeesOwn() throws Exception {
+        setHorizon(keycloakJwt(UUID.randomUUID(), "employee"), 7).andExpect(status().isOk());
+
+        expectPublicHorizon(90);
+        expectSlots(monday, 9);
+    }
+
+    @Test
+    void validatesTheBookingHorizon() throws Exception {
+        for (int days : new int[] {0, 366}) {
+            setHorizon(employee(), days)
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("validation"));
+        }
+    }
+
+    private ResultActions setHorizon(JwtRequestPostProcessor auth, Integer days) throws Exception {
+        return send(put("/api/staff/me/booking-horizon"), auth, java.util.Collections.singletonMap("days", days));
+    }
+
+    private void expectSlots(LocalDate date, int count) throws Exception {
+        mockMvc.perform(get("/api/public/employees/" + employeeId + "/slots")
+                        .param("date", date.toString()).param("serviceIds", facial.getId().toString()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(count));
+    }
+
+    private void expectPublicHorizon(int days) throws Exception {
+        mockMvc.perform(get("/api/public/employees/" + employeeId + "/offerings"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.bookingHorizonDays").value(days));
+    }
+
     private ResultActions book(Instant startsAt, int creams) throws Exception {
         List<Map<String, Object>> selection = creams == 0 ? List.of()
                 : List.of(Map.of("productId", cream.getId(), "quantity", creams));

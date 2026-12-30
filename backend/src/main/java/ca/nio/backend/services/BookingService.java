@@ -38,6 +38,16 @@ public class BookingService {
     private final ApplicationEventPublisher events;
     private final SalonProperties salon;
 
+    /** How many days ahead clients can book the employee: their own limit, else the salon's default. */
+    public long bookingHorizonDays(Employee employee) {
+        Integer own = employee.getBookingHorizonDays();
+        return own != null ? own : defaultBookingHorizonDays();
+    }
+
+    public long defaultBookingHorizonDays() {
+        return salon.bookingHorizon().toDays();
+    }
+
     @Transactional(readOnly = true)
     public Quote quote(UUID employeeId, List<UUID> serviceIds, List<ProductSelection> products) {
         return priceCalculator.quote(activeEmployee(employeeId), serviceIds, products);
@@ -50,7 +60,7 @@ public class BookingService {
         if (availability.fullOn(employee, date, serviceIds).isPresent()) {
             return List.of();
         }
-        Instant horizon = Instant.now().plus(salon.bookingHorizon());
+        Instant horizon = Instant.now().plus(Duration.ofDays(bookingHorizonDays(employee)));
         return availability.freeSlots(employee, date, quote.totalDurationMinutes()).stream()
                 .filter(slot -> !slot.isAfter(horizon))
                 .toList();
@@ -60,7 +70,7 @@ public class BookingService {
      * Books the slot and holds product stock. The {@code booking_no_overlap} constraint is the final guard
      * against two concurrent reservations of the same time. For treatments with a daily limit, touching the
      * employee locks their row until commit before that day's bookings are counted, so a concurrent reservation
-     * waits and then counts this one. Clients can only hold a few upcoming bookings, within the booking horizon;
+     * waits and then counts this one. Clients can only hold a few upcoming bookings, within the employee's booking horizon;
      * two simultaneous requests can overshoot that cap by one, which is fine.
      */
     @Transactional
@@ -69,9 +79,10 @@ public class BookingService {
         if (command.startsAt() == null || !command.startsAt().isAfter(Instant.now())) {
             throw new InvalidRequestException(ErrorCode.START_IN_PAST, "Start time must be in the future");
         }
-        if (command.startsAt().isAfter(Instant.now().plus(salon.bookingHorizon()))) {
+        long horizonDays = bookingHorizonDays(employee);
+        if (command.startsAt().isAfter(Instant.now().plus(Duration.ofDays(horizonDays)))) {
             throw new InvalidRequestException(ErrorCode.TOO_FAR_AHEAD, "Bookings open "
-                    + salon.bookingHorizon().toDays() + " days ahead", Map.of("days", salon.bookingHorizon().toDays()));
+                    + horizonDays + " days ahead", Map.of("days", horizonDays));
         }
         if (bookings.countByCustomerIdAndStatusAndStartsAtAfter(customerId, BookingStatus.RESERVED, Instant.now())
                 >= salon.maxUpcomingBookings()) {
