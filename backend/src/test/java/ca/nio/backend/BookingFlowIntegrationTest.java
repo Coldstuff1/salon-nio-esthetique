@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.DayOfWeek;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -19,6 +20,7 @@ import java.time.temporal.TemporalAdjusters;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -389,6 +391,78 @@ class BookingFlowIntegrationTest {
                     .andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.code").value("validation"));
         }
+    }
+
+    @Test
+    void employeesRequireNoticeBeforeABooking() throws Exception {
+        workEveryMorning();
+        LocalDate tomorrow = LocalDate.now(ZONE).plusDays(1);
+        LocalDate later = tomorrow.plusDays(2);
+
+        setNotice(employee(), 48)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.bookingNoticeHours").value(48));
+        expectSlots(tomorrow, 0);
+        expectSlots(later, 9);
+        book(ZonedDateTime.of(tomorrow, LocalTime.of(9, 0), ZONE).toInstant(), 0)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("too-soon"))
+                .andExpect(jsonPath("$.params.hours").value(48));
+        book(ZonedDateTime.of(later, LocalTime.of(9, 0), ZONE).toInstant(), 0)
+                .andExpect(status().isCreated());
+        book(Instant.now().minusSeconds(60), 0)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("start-in-past"));
+
+        setNotice(employee(), 0).andExpect(status().isOk());
+        expectSlots(tomorrow, 9);
+        book(ZonedDateTime.of(tomorrow, LocalTime.of(9, 0), ZONE).toInstant(), 0)
+                .andExpect(status().isCreated());
+    }
+
+    @Test
+    void theNoticeCountsHoursUntilTheStart() throws Exception {
+        workEveryMorning();
+        Instant start = ZonedDateTime.of(LocalDate.now(ZONE).plusDays(1), LocalTime.of(10, 0), ZONE).toInstant();
+        // a minute of slack, so the hour can't tick over while the test runs
+        int hoursLeft = (int) Duration.between(Instant.now(), start).minusMinutes(1).toHours();
+
+        setNotice(employee(), hoursLeft + 2).andExpect(status().isOk());
+        book(start, 0)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("too-soon"));
+
+        setNotice(employee(), hoursLeft).andExpect(status().isOk());
+        book(start, 0).andExpect(status().isCreated());
+    }
+
+    @Test
+    void theBookingNoticeIsEachEmployeesOwn() throws Exception {
+        workEveryMorning();
+        setNotice(keycloakJwt(UUID.randomUUID(), "employee"), 72).andExpect(status().isOk());
+
+        expectSlots(LocalDate.now(ZONE).plusDays(1), 9);
+    }
+
+    @Test
+    void validatesTheBookingNotice() throws Exception {
+        for (Integer hours : new Integer[] {-1, 73, null}) {
+            setNotice(employee(), hours)
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("validation"));
+        }
+    }
+
+    /** Opens 9:00 to 12:00 every day, for tests that book in the next few days. */
+    private void workEveryMorning() throws Exception {
+        send(put("/api/staff/me/availability"), employee(), IntStream.rangeClosed(1, 7)
+                .mapToObj(day -> Map.of("dayOfWeek", day, "startTime", "09:00", "endTime", "12:00"))
+                .toList())
+                .andExpect(status().isOk());
+    }
+
+    private ResultActions setNotice(JwtRequestPostProcessor auth, Integer hours) throws Exception {
+        return send(put("/api/staff/me/booking-notice"), auth, java.util.Collections.singletonMap("hours", hours));
     }
 
     private ResultActions setHorizon(JwtRequestPostProcessor auth, Integer days) throws Exception {

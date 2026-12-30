@@ -68,6 +68,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff/me/booking-notice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["setBookingNotice"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/me/booking-horizon": {
         parameters: {
             query?: never;
@@ -805,6 +821,8 @@ export interface components {
             bookingHorizonDays?: number | null;
             /** Format: int64 */
             defaultBookingHorizonDays: number;
+            /** Format: int32 */
+            bookingNoticeHours: number;
             availability: components["schemas"]["Availability"][];
             timeOff: components["schemas"]["TimeOff"][];
             serviceOfferings: components["schemas"]["ServiceOffering"][];
@@ -842,6 +860,10 @@ export interface components {
         PhotoRequest: {
             /** Format: uuid */
             mediaId: string;
+        };
+        BookingNoticeRequest: {
+            /** Format: int32 */
+            hours: number;
         };
         BookingHorizonRequest: {
             /** Format: int32 */
@@ -1567,6 +1589,66 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StaffProfile"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    setBookingNotice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookingNoticeRequest"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {

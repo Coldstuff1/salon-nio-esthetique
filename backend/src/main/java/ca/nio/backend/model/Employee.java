@@ -34,6 +34,8 @@ public class Employee {
     /** How many days ahead clients can book this employee; null means the salon's default. */
     @Nullable
     private Integer bookingHorizonDays;
+    /** How many hours before the start clients must book this employee; 0 means no minimum. */
+    private int bookingNoticeHours;
     @Version
     private Integer version;
 

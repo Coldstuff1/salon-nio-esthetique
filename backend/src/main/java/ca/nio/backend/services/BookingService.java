@@ -60,9 +60,11 @@ public class BookingService {
         if (availability.fullOn(employee, date, serviceIds).isPresent()) {
             return List.of();
         }
-        Instant horizon = Instant.now().plus(Duration.ofDays(bookingHorizonDays(employee)));
+        Instant now = Instant.now();
+        Instant earliest = now.plus(Duration.ofHours(employee.getBookingNoticeHours()));
+        Instant horizon = now.plus(Duration.ofDays(bookingHorizonDays(employee)));
         return availability.freeSlots(employee, date, quote.totalDurationMinutes()).stream()
-                .filter(slot -> !slot.isAfter(horizon))
+                .filter(slot -> !slot.isBefore(earliest) && !slot.isAfter(horizon))
                 .toList();
     }
 
@@ -70,14 +72,19 @@ public class BookingService {
      * Books the slot and holds product stock. The {@code booking_no_overlap} constraint is the final guard
      * against two concurrent reservations of the same time. For treatments with a daily limit, touching the
      * employee locks their row until commit before that day's bookings are counted, so a concurrent reservation
-     * waits and then counts this one. Clients can only hold a few upcoming bookings, within the employee's booking horizon;
-     * two simultaneous requests can overshoot that cap by one, which is fine.
+     * waits and then counts this one. Clients can only hold a few upcoming bookings, between the employee's
+     * minimum notice and booking horizon; two simultaneous requests can overshoot that cap by one, which is fine.
      */
     @Transactional
     public Booking reserve(UUID customerId, ReserveCommand command) {
         Employee employee = activeEmployee(command.employeeId());
         if (command.startsAt() == null || !command.startsAt().isAfter(Instant.now())) {
             throw new InvalidRequestException(ErrorCode.START_IN_PAST, "Start time must be in the future");
+        }
+        int noticeHours = employee.getBookingNoticeHours();
+        if (command.startsAt().isBefore(Instant.now().plus(Duration.ofHours(noticeHours)))) {
+            throw new InvalidRequestException(ErrorCode.TOO_SOON, "Bookings need at least "
+                    + noticeHours + " hours' notice", Map.of("hours", noticeHours));
         }
         long horizonDays = bookingHorizonDays(employee);
         if (command.startsAt().isAfter(Instant.now().plus(Duration.ofDays(horizonDays)))) {
