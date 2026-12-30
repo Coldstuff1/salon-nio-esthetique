@@ -41,6 +41,14 @@ public class StaffService {
         return employees.save(employee);
     }
 
+    /** Sets how many days ahead clients can book; null goes back to the salon's default. Existing bookings stay. */
+    @Transactional
+    public Employee setBookingHorizon(UUID employeeId, @Nullable Integer days) {
+        Employee employee = employee(employeeId);
+        employee.setBookingHorizonDays(days);
+        return employees.save(employee);
+    }
+
     @Transactional
     public TimeOff addTimeOff(UUID employeeId, Instant startsAt, Instant endsAt, String reason) {
         Employee employee = employee(employeeId);

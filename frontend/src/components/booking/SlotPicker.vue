@@ -13,19 +13,28 @@ import { formatDay, formatTime } from '@/utils/format'
  * Step 3: a week of days (each with how many start times are free) and the free times of the chosen day.
  * Days and times are the salon's.
  */
-const props = defineProps<{ employeeId: string; serviceIds: string[]; day?: string; startsAt?: string }>()
+const props = defineProps<{
+  employeeId: string
+  serviceIds: string[]
+  /** how many days ahead the employee takes bookings */
+  horizonDays: number
+  day?: string
+  startsAt?: string
+}>()
 const emit = defineEmits<{ 'update:day': [day: string]; 'update:startsAt': [startsAt: string] }>()
 
 const { t } = useI18n()
 const { locale } = useLocale()
 
 const DAYS = 7
-const MAX_WEEKS_AHEAD = 12
 const today = salonToday()
 const daysFromToday = (day: string) =>
   Math.round((Date.parse(`${day}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000)
 
-const week = ref(props.day ? Math.max(0, Math.floor(daysFromToday(props.day) / DAYS)) : 0)
+const lastWeek = computed(() => Math.floor(props.horizonDays / DAYS))
+const week = ref(
+  props.day ? Math.min(lastWeek.value, Math.max(0, Math.floor(daysFromToday(props.day) / DAYS))) : 0,
+)
 const days = computed(() => Array.from({ length: DAYS }, (_, i) => addDays(today, week.value * DAYS + i)))
 
 const slots = ref<Record<string, string[]>>({})
@@ -75,7 +84,7 @@ const weekIsEmpty = computed(() => !loading.value && days.value.every((d) => !sl
       <BaseButton variant="ghost" size="sm" :disabled="week === 0 || loading" @click="week--">
         ← {{ t('booking.previousWeek') }}
       </BaseButton>
-      <BaseButton variant="ghost" size="sm" :disabled="week >= MAX_WEEKS_AHEAD || loading" @click="week++">
+      <BaseButton variant="ghost" size="sm" :disabled="week >= lastWeek || loading" @click="week++">
         {{ t('booking.nextWeek') }} →
       </BaseButton>
     </div>
@@ -109,7 +118,13 @@ const weekIsEmpty = computed(() => !loading.value && days.value.every((d) => !sl
       </div>
 
       <p v-if="loading" class="text-center text-ink-muted" role="status">{{ t('common.loading') }}</p>
-      <p v-else-if="weekIsEmpty" class="text-center text-ink-muted">{{ t('booking.noOpeningsThisWeek') }}</p>
+      <p v-else-if="weekIsEmpty" class="text-center text-ink-muted">
+        {{
+          week >= lastWeek
+            ? t('booking.noOpeningsLastWeek', { days: horizonDays })
+            : t('booking.noOpeningsThisWeek')
+        }}
+      </p>
       <div
         v-else-if="selectedSlots.length"
         class="grid grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-2"

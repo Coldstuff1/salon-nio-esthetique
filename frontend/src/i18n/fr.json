@@ -196,6 +196,7 @@
     "chooseTime": "Choisir une heure",
     "openings": "aucune place | 1 place | {n} places",
     "noOpeningsThisWeek": "Aucune disponibilité cette semaine. Essayez la semaine suivante.",
+    "noOpeningsLastWeek": "Aucune disponibilité cette semaine. Les réservations ouvrent {days} jours à l'avance.",
     "summary": "Votre rendez-vous",
     "with": "Avec",
     "withName": "avec {name}",
@@ -429,6 +430,15 @@
       "endBeforeStart": "La fin doit suivre le début.",
       "overlap": "Cette plage chevauche la précédente.",
       "saved": "Heures enregistrées."
+    },
+    "horizon": {
+      "label": "Jusqu'à quand les clients peuvent réserver",
+      "hint": "Les rendez-vous déjà pris restent, même au-delà d'une limite plus courte.",
+      "default": "Par défaut du salon ({days} jours)",
+      "days": "{n} jour | {n} jours",
+      "weeks": "{n} semaine | {n} semaines",
+      "months": "{n} mois | {n} mois",
+      "saved": "Limite de réservation enregistrée."
     },
     "timeOff": {
       "upcoming": "Congés à venir",

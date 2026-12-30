@@ -416,6 +416,74 @@
         }
       }
     },
+    "/api/staff/me/booking-horizon" : {
+      "put" : {
+        "tags" : [ "staff-controller" ],
+        "operationId" : "setBookingHorizon",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BookingHorizonRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StaffProfile"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Forbidden",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflict",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/staff/me/availability" : {
       "put" : {
         "tags" : [ "staff-controller" ],
@@ -4036,6 +4104,14 @@
           "active" : {
             "type" : "boolean"
           },
+          "bookingHorizonDays" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "defaultBookingHorizonDays" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
           "availability" : {
             "type" : "array",
             "items" : {
@@ -4063,7 +4139,7 @@
             "uniqueItems" : true
           }
         },
-        "required" : [ "active", "availability", "displayName", "id", "productOfferings", "serviceOfferings", "timeOff" ]
+        "required" : [ "active", "availability", "defaultBookingHorizonDays", "displayName", "id", "productOfferings", "serviceOfferings", "timeOff" ]
       },
       "TimeOff" : {
         "type" : "object",
@@ -4155,6 +4231,17 @@
           }
         },
         "required" : [ "mediaId" ]
+      },
+      "BookingHorizonRequest" : {
+        "type" : "object",
+        "properties" : {
+          "days" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "maximum" : 365,
+            "minimum" : 1
+          }
+        }
       },
       "AvailabilityRequest" : {
         "type" : "object",
@@ -5166,9 +5253,13 @@
             "items" : {
               "$ref" : "#/components/schemas/ProductView"
             }
+          },
+          "bookingHorizonDays" : {
+            "type" : "integer",
+            "format" : "int64"
           }
         },
-        "required" : [ "employee", "products", "services" ]
+        "required" : [ "bookingHorizonDays", "employee", "products", "services" ]
       },
       "ProductView" : {
         "type" : "object",

@@ -31,6 +31,9 @@ public class Employee {
     /** Optional profile photo, a {@link Media} id. */
     @Nullable
     private UUID photoId;
+    /** How many days ahead clients can book this employee; null means the salon's default. */
+    @Nullable
+    private Integer bookingHorizonDays;
     @Version
     private Integer version;
 
