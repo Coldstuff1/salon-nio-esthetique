@@ -20,9 +20,8 @@ import { useRequest } from '@/composables/useRequest'
 const { t } = useI18n()
 const { locale, localize } = useLocale()
 
-// the treatment families the salon presents itself with; the live list and prices are below and on /services
-const highlights = ['facial', 'waxing', 'brows'] as const
-
+// the treatment families the salon presents itself with, edited by admins; the live list and prices are below
+const { data: cards } = useRequest(() => api.GET('/api/public/home-cards'))
 const { data: services } = useRequest(() => api.GET('/api/public/services'))
 const { data: employees } = useRequest(() => api.GET('/api/public/employees'))
 
@@ -62,16 +61,21 @@ function scrollToPrices() {
       </div>
     </PageSection>
 
-    <!-- treatments -->
-    <PageSection tone="soft">
+    <!-- treatments; without cards (admins hid them all) there's nothing to introduce -->
+    <PageSection v-if="cards?.length !== 0" tone="soft">
       <div class="mb-14 text-center">
         <ScriptTitle :title="t('welcome.servicesTitle')" :script="t('welcome.servicesScript')" />
       </div>
-      <div class="grid gap-6 md:grid-cols-3">
-        <BaseCard v-for="(key, index) in highlights" :key="key" class="flex flex-col gap-4">
-          <span class="font-display text-3xl text-blush">0{{ index + 1 }}</span>
-          <h3 class="display-caps text-2xl">{{ t(`welcome.${key}.title`) }}</h3>
-          <p class="flex-1 text-ink-muted">{{ t(`welcome.${key}.text`) }}</p>
+      <!-- three to a row, an incomplete row centered -->
+      <div v-if="cards" class="flex flex-wrap justify-center gap-6">
+        <BaseCard
+          v-for="(card, index) in cards"
+          :key="card.id"
+          class="flex w-full flex-col gap-4 md:w-[calc((100%-3rem)/3)]"
+        >
+          <span class="font-display text-3xl text-blush">{{ String(index + 1).padStart(2, '0') }}</span>
+          <h3 class="display-caps text-2xl wrap-break-word">{{ localize(card.title) }}</h3>
+          <p class="flex-1 wrap-break-word whitespace-pre-line text-ink-muted">{{ localize(card.text) }}</p>
         </BaseCard>
       </div>
       <div class="mt-12 text-center">

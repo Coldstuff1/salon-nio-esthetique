@@ -163,6 +163,7 @@ export const router = createRouter({
           { to: { name: 'admin-services' }, label: 'pages.adminServices' },
           { to: { name: 'admin-products' }, label: 'pages.adminProducts' },
           { to: { name: 'admin-employees' }, label: 'pages.adminEmployees' },
+          { to: { name: 'admin-home' }, label: 'pages.adminHome' },
           { to: { name: 'admin-bug-reports' }, label: 'pages.adminBugReports' },
         ] satisfies AreaLink[],
       },
@@ -192,6 +193,12 @@ export const router = createRouter({
           name: 'admin-employees',
           component: () => import('@/views/admin/AdminEmployeesView.vue'),
           meta: { title: 'pages.adminEmployees' },
+        },
+        {
+          path: 'home',
+          name: 'admin-home',
+          component: () => import('@/views/admin/AdminHomeView.vue'),
+          meta: { title: 'pages.adminHome' },
         },
         {
           path: 'bug-reports',

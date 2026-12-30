@@ -237,18 +237,6 @@
     "seePrices": "See prices",
     "servicesTitle": "Our treatments",
     "servicesScript": "for you",
-    "facial": {
-      "title": "Facials",
-      "text": "Cleansing, exfoliation and a mask suited to your skin, with a sculpting or dermaplaning option."
-    },
-    "waxing": {
-      "title": "Waxing",
-      "text": "Bikini, Brazilian, legs, arms and underarms, done with precision and care."
-    },
-    "brows": {
-      "title": "Brows",
-      "text": "Careful shaping for defined brows that naturally frame your eyes."
-    },
     "pricesTitle": "Price list",
     "closingScript": "Treat yourself",
     "closingText": "Book your next treatment in a few clicks.",
@@ -270,6 +258,7 @@
     "adminServices": "Treatments",
     "adminProducts": "Products",
     "adminEmployees": "Employees",
+    "adminHome": "Homepage",
     "adminBugReports": "Bug reports",
     "adminBugReport": "Bug report",
     "notifications": "Notifications",
@@ -331,6 +320,7 @@
       "employee-inactive": "Your staff account has been deactivated. Please contact the salon's administration.",
       "too-many-bug-reports": "You've sent a lot of reports today (max {max}). Please try again tomorrow.",
       "bug-report-not-found": "This report could not be found.",
+      "home-card-not-found": "This card couldn't be found.",
       "notification-not-found": "This notification could not be found.",
       "unsupported-push-service": "This browser uses a notification service the site doesn't support.",
       "invalid-unsubscribe-link": "This unsubscribe link isn't valid.",
@@ -526,6 +516,28 @@
       "descriptionHint": "Shown on the products page.",
       "soldBy": "Sold by",
       "terms": "cost {cost} → price {price} · {stock} in stock"
+    },
+    "home": {
+      "intro": "The treatment cards on the homepage, in the order visitors see them. They only present what the salon does: the bookable treatments and their prices are managed under Treatments.",
+      "add": "New card",
+      "edit": "Edit card",
+      "empty": "No cards. The section is hidden on the homepage.",
+      "order": "Order",
+      "card": "Card",
+      "title": "Title",
+      "text": "Text",
+      "titleInvalid": "Enter a title of at most 120 characters.",
+      "textInvalid": "Enter a text of at most 500 characters.",
+      "visible": "Visible",
+      "hidden": "Hidden",
+      "visibleLabel": "Visible on the homepage",
+      "show": "Show",
+      "hide": "Hide",
+      "moveUp": "Move \"{title}\" up",
+      "moveDown": "Move \"{title}\" down",
+      "delete": "Delete",
+      "deleteTitle": "Delete this card?",
+      "deleteText": "\"{title}\" will be permanently deleted. To take it off the homepage for now, hide it instead."
     },
     "employees": {
       "intro": "Accounts are created in Keycloak, where each team member also needs the \"employee\" role. Then add them here with their account's ID. A deactivated member disappears from the site, but their past appointments stay.",

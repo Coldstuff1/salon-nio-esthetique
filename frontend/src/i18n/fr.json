@@ -237,18 +237,6 @@
     "seePrices": "Voir les prix",
     "servicesTitle": "Nos soins",
     "servicesScript": "pour vous",
-    "facial": {
-      "title": "Soins du visage",
-      "text": "Nettoyage, exfoliation et masque adaptés à votre peau, avec option sculptante ou dermaplaning."
-    },
-    "waxing": {
-      "title": "Épilation à la cire",
-      "text": "Bikini, brésilien, jambes, bras et aisselles, réalisés avec précision et douceur."
-    },
-    "brows": {
-      "title": "Sourcils",
-      "text": "Mise en forme soignée pour des sourcils définis qui encadrent naturellement le regard."
-    },
     "pricesTitle": "Liste de prix",
     "closingScript": "Prenez soin de vous",
     "closingText": "Réservez votre prochain soin en quelques clics.",
@@ -270,6 +258,7 @@
     "adminServices": "Soins",
     "adminProducts": "Produits",
     "adminEmployees": "Employés",
+    "adminHome": "Accueil",
     "adminBugReports": "Signalements",
     "adminBugReport": "Signalement",
     "notifications": "Notifications",
@@ -331,6 +320,7 @@
       "employee-inactive": "Votre compte employé a été désactivé. Communiquez avec l'administration du salon.",
       "too-many-bug-reports": "Vous avez envoyé beaucoup de signalements aujourd'hui (max. {max}). Réessayez demain.",
       "bug-report-not-found": "Ce signalement est introuvable.",
+      "home-card-not-found": "Cette carte est introuvable.",
       "notification-not-found": "Cette notification est introuvable.",
       "unsupported-push-service": "Ce navigateur utilise un service de notifications que le site ne prend pas en charge.",
       "invalid-unsubscribe-link": "Ce lien de désabonnement n'est pas valide.",
@@ -526,6 +516,28 @@
       "descriptionHint": "Affichée sur la page des produits.",
       "soldBy": "Vendu par",
       "terms": "coût {cost} → prix {price} · {stock} en stock"
+    },
+    "home": {
+      "intro": "Les cartes de soins de la page d'accueil, dans l'ordre où les visiteurs les voient. Elles présentent seulement ce que fait le salon : les soins réservables et leurs prix se gèrent sous Soins.",
+      "add": "Nouvelle carte",
+      "edit": "Modifier la carte",
+      "empty": "Aucune carte. La section est masquée sur la page d'accueil.",
+      "order": "Ordre",
+      "card": "Carte",
+      "title": "Titre",
+      "text": "Texte",
+      "titleInvalid": "Entrez un titre de 120 caractères au plus.",
+      "textInvalid": "Entrez un texte de 500 caractères au plus.",
+      "visible": "Visible",
+      "hidden": "Masquée",
+      "visibleLabel": "Visible sur la page d'accueil",
+      "show": "Afficher",
+      "hide": "Masquer",
+      "moveUp": "Monter « {title} »",
+      "moveDown": "Descendre « {title} »",
+      "delete": "Supprimer",
+      "deleteTitle": "Supprimer cette carte ?",
+      "deleteText": "« {title} » sera supprimée définitivement. Pour la retirer de l'accueil pour l'instant, masquez-la plutôt."
     },
     "employees": {
       "intro": "Les comptes se créent dans Keycloak, où chaque membre de l'équipe doit aussi avoir le rôle « employee ». Ajoutez-le ensuite ici avec l'identifiant de son compte. Un membre désactivé disparaît du site, mais ses rendez-vous passés restent.",
