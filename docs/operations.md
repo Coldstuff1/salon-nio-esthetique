@@ -300,11 +300,13 @@ the admin console is at <http://localhost:8180/admin/> (`bootstrap-admin` / `sta
 The salon collects names, emails, phone numbers and booking notes, which can hold health details (allergies,
 skin conditions). Not legal advice: confirm against the guidance of the Commission d'accès à l'information.
 
-- [ ] Publish a privacy policy (French and English), linked from the site footer and the registration page:
+- [x] Publish a privacy policy (French and English, `/privacy`; text in `frontend/src/content/privacy`), linked from the site footer and the registration page:
       what is collected and why, who can see it (admins and every employee: they can search all customers'
       names, emails and phone numbers to book for them), how long it is kept, the
       service providers involved (hosting, email, reCAPTCHA by Google, storage), and how to make a request.
-- [ ] Name the person responsible for the protection of personal information (by default the business owner)
+      It repeats settings from the code and this document (retention of notifications, sign-in events and
+      backups, providers, regions): update it when they change.
+- [x] Name the person responsible for the protection of personal information (by default the business owner)
       and publish their contact details on the site.
 - [ ] Keep a register of confidentiality incidents and know the reporting steps for a serious one
       (notify the Commission and the people affected).
@@ -319,6 +321,10 @@ skin conditions). Not legal advice: confirm against the guidance of the Commissi
       DELETE FROM notification_preference WHERE recipient_id = '<user id>';
       DELETE FROM push_subscription WHERE recipient_id = '<user id>';
       DELETE FROM notification_recipient WHERE id = '<user id>';
+      DELETE FROM bug_report WHERE reporter_id = '<user id>';
+      -- screenshots: delete media/<id> from the bucket for each, then the rows
+      SELECT id FROM media WHERE owner_id = '<user id>';
+      DELETE FROM media WHERE owner_id = '<user id>';
       ```
       Customers an employee entered while booking by phone have no Keycloak user: find their id with
       `SELECT id FROM customer WHERE created_by IS NOT NULL AND phone = '…'` and run only the SQL.

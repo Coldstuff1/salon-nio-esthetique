@@ -13,6 +13,7 @@ const year = new Date().getFullYear()
       <BrandLogo class="w-24" />
       <p class="label-caps text-ink-muted">{{ t('footer.follow') }}</p>
       <SocialHandle />
+      <RouterLink :to="{ name: 'privacy' }" class="link text-sm">{{ t('pages.privacy') }}</RouterLink>
       <p class="text-xs text-ink-muted">© {{ year }} {{ t('brand.name') }}. {{ t('footer.rights') }}</p>
     </div>
   </footer>
