@@ -24,6 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import ca.nio.backend.model.Employee;
 import ca.nio.backend.model.HomeCard;
+import ca.nio.backend.model.HomePage;
 import ca.nio.backend.model.LocalizedText;
 import ca.nio.backend.model.NotificationType;
 import ca.nio.backend.model.Product;
@@ -32,6 +33,7 @@ import ca.nio.backend.model.ServiceOffering;
 import ca.nio.backend.model.ServiceType;
 import ca.nio.backend.repositories.EmployeeRepository;
 import ca.nio.backend.repositories.HomeCardRepository;
+import ca.nio.backend.repositories.HomePageRepository;
 import ca.nio.backend.repositories.ProductRepository;
 import ca.nio.backend.repositories.ServiceTypeRepository;
 import ca.nio.backend.services.BookingService;
@@ -60,6 +62,7 @@ public class PublicController {
     private final ServiceTypeRepository serviceTypes;
     private final ProductRepository products;
     private final HomeCardRepository homeCards;
+    private final HomePageRepository homePages;
     private final BookingService bookingService;
     private final MediaService mediaService;
     private final WebPushClient webPush;
@@ -104,6 +107,12 @@ public class PublicController {
                         .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (a, b) -> a,
                                 LinkedHashMap::new))))
                 .toList();
+    }
+
+    /** The homepage's own text. */
+    @GetMapping("/home-page")
+    public HomePageView homePage() {
+        return HomePageView.of(homePages.get());
     }
 
     /** The homepage's treatment cards, in display order. */
@@ -195,6 +204,14 @@ public class PublicController {
 
     /** @param publicKey base64url, as {@code PushManager.subscribe()} takes it for {@code applicationServerKey} */
     public record PushKey(String publicKey) {
+    }
+
+    public record HomePageView(LocalizedText summary) {
+
+        static HomePageView of(HomePage page) {
+            return new HomePageView(page.getSummary());
+        }
+
     }
 
     public record HomeCardView(UUID id, LocalizedText title, LocalizedText text) {

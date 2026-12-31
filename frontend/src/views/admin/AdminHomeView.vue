@@ -16,11 +16,56 @@ import { useRequest } from '@/composables/useRequest'
 import { useLocale } from '@/i18n'
 import { fromInputs, toInputs } from '@/utils/catalog'
 
-/** The homepage's "Our treatments" cards: their text in both languages, their order, and which ones show. */
+/** The homepage's summary, and its "Our treatments" cards: their text in both languages, their order, and which ones show. */
 type HomeCard = Schemas['HomeCard']
 
 const { t } = useI18n()
 const { localize } = useLocale()
+
+const {
+  data: homePage,
+  loading: summaryLoading,
+  error: summaryError,
+  reload: reloadSummary,
+} = useRequest(() => api.GET('/api/public/home-page'))
+const summaryOpen = ref(false)
+const summaryForm = ref(toInputs())
+const summaryInvalid = ref<string[]>([])
+const summaryFormError = ref<string>()
+const summarySaving = ref(false)
+
+function openSummary() {
+  summaryForm.value = toInputs(homePage.value?.summary)
+  summaryInvalid.value = []
+  summaryFormError.value = undefined
+  summaryOpen.value = true
+}
+
+async function saveSummary() {
+  summarySaving.value = true
+  summaryInvalid.value = []
+  summaryFormError.value = undefined
+  try {
+    const {
+      data,
+      error: problem,
+      response,
+    } = await api.PUT('/api/admin/home-page', {
+      body: { summary: fromInputs(summaryForm.value) ?? { en: '' } },
+    })
+    if (data) {
+      homePage.value = data
+      summaryOpen.value = false
+    } else {
+      summaryInvalid.value = problemFields(problem)
+      if (!summaryInvalid.value.length) summaryFormError.value = problemMessage(problem, response)
+    }
+  } catch (e) {
+    summaryFormError.value = problemMessage(e)
+  } finally {
+    summarySaving.value = false
+  }
+}
 
 const { data: cards, loading, error, reload } = useRequest(() => api.GET('/api/admin/home-cards'))
 const listError = ref<string>()
@@ -163,8 +208,30 @@ async function confirmDelete() {
 <template>
   <PageSection>
     <div class="flex flex-col gap-8">
+      <p class="max-w-2xl text-ink-muted">{{ t('admin.home.intro') }}</p>
+
       <div class="flex flex-wrap items-start justify-between gap-4">
-        <p class="max-w-2xl text-ink-muted">{{ t('admin.home.intro') }}</p>
+        <div class="flex max-w-2xl flex-col gap-2">
+          <h2 class="display-caps text-2xl">{{ t('admin.home.summary') }}</h2>
+          <p class="text-ink-muted">{{ t('admin.home.summaryIntro') }}</p>
+        </div>
+        <BaseButton v-if="homePage" variant="outline" :aria-label="t('admin.home.editSummary')" @click="openSummary">
+          {{ t('admin.edit') }}
+        </BaseButton>
+      </div>
+      <RequestState :loading="summaryLoading && !homePage" :error="summaryError" @retry="reloadSummary">
+        <p
+          v-if="homePage"
+          class="border border-line-soft bg-surface p-4 text-sm wrap-break-word whitespace-pre-line"
+          >{{ localize(homePage.summary) }}</p
+        >
+      </RequestState>
+
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div class="flex max-w-2xl flex-col gap-2">
+          <h2 class="display-caps text-2xl">{{ t('admin.home.cards') }}</h2>
+          <p class="text-ink-muted">{{ t('admin.home.cardsIntro') }}</p>
+        </div>
         <BaseButton @click="open()">+ {{ t('admin.home.add') }}</BaseButton>
       </div>
       <BaseAlert v-if="listError" tone="danger">{{ listError }}</BaseAlert>
@@ -240,6 +307,37 @@ async function confirmDelete() {
         </div>
       </RequestState>
     </div>
+
+    <BaseDialog v-model:open="summaryOpen" :title="t('admin.home.editSummary')">
+      <form id="home-summary-form" class="flex flex-col gap-5" @submit.prevent="saveSummary">
+        <BaseTextarea
+          v-model="summaryForm.en"
+          :label="t('admin.inEnglish', { label: t('admin.home.summary') })"
+          :error="summaryInvalid.includes('summary.en') ? t('admin.home.textInvalid') : undefined"
+          required
+          maxlength="500"
+        />
+        <BaseTextarea
+          v-model="summaryForm.fr"
+          :label="t('admin.inFrench', { label: t('admin.home.summary') })"
+          :hint="t('admin.frenchHint')"
+          :error="summaryInvalid.includes('summary.fr') ? t('admin.home.textInvalid') : undefined"
+          maxlength="500"
+        />
+        <BaseAlert v-if="summaryFormError" tone="danger">{{ summaryFormError }}</BaseAlert>
+      </form>
+      <template #actions>
+        <BaseButton variant="outline" @click="summaryOpen = false">{{ t('common.cancel') }}</BaseButton>
+        <BaseButton
+          type="submit"
+          form="home-summary-form"
+          :loading="summarySaving"
+          :disabled="!summaryForm.en.trim()"
+        >
+          {{ t('common.save') }}
+        </BaseButton>
+      </template>
+    </BaseDialog>
 
     <BaseDialog v-model:open="dialogOpen" :title="editing ? t('admin.home.edit') : t('admin.home.add')">
       <form id="home-card-form" class="flex flex-col gap-5" @submit.prevent="save">
