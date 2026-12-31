@@ -1,0 +1,15 @@
+<!-- The browser tab's icon: icon.svg's arch and brushstroke, cropped tight and drawn bolder to stay legible at
+     16px. favicon.ico (here and in the Keycloak login theme) is rendered from this file. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-46 7 292 292">
+  <path d="M14 290 V100 A86 86 0 0 1 186 100 V290 Z" fill="#fbf4f0" stroke="#2b2d27" stroke-width="16" />
+  <g transform="translate(100 172) scale(1.35 1.2) translate(-104 -170)">
+    <path
+      d="M88 92 C112 112, 92 150, 112 176 C126 196, 104 222, 120 248 C104 228, 88 200, 98 172 C84 146, 104 118, 88 92 Z"
+      fill="#e9b8c0"
+      stroke="#e9b8c0"
+      stroke-width="14"
+      stroke-linejoin="round"
+    />
+    <path d="M94 100 C116 130, 96 170, 116 222" fill="none" stroke="#8a3557" stroke-width="13" stroke-linecap="round" />
+  </g>
+</svg>

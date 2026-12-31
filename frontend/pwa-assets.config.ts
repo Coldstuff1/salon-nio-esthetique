@@ -2,7 +2,7 @@ import { defineConfig, minimal2023Preset } from '@vite-pwa/assets-generator/conf
 
 // The installed app's icons, generated next to their source (public/icon.svg) by `npm run gen:icons`, which
 // `dev` and `build` run first: the PNGs aren't committed (the repository ignores images). The site keeps its
-// own favicon.ico.
+// own favicon.svg and favicon.ico.
 export default defineConfig({
   preset: {
     ...minimal2023Preset,
