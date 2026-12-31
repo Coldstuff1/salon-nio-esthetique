@@ -47,24 +47,22 @@ function scrollToPrices() {
   <div>
     <!-- hero -->
     <PageSection>
-      <div class="grid items-center gap-12 md:grid-cols-[1.2fr_1fr] md:gap-16">
-        <div class="flex flex-col items-center gap-7 text-center md:items-start md:text-left">
-          <p class="label-caps text-accent">{{ t('welcome.eyebrow') }}</p>
-          <ScriptTitle as="h1" :title="t('welcome.title')" :script="t('welcome.script')" />
-          <!-- until the summary arrives, the built-in one holds its space without showing -->
-          <p
-            class="max-w-md text-lg wrap-break-word whitespace-pre-line text-ink-muted"
-            :class="{ invisible: summary === null }"
-            >{{ summary ?? t('welcome.intro') }}</p
-          >
-          <div class="flex flex-wrap justify-center gap-3 md:justify-start">
-            <BaseButton :to="{ name: 'booking' }">{{ t('welcome.book') }}</BaseButton>
-            <BaseButton v-if="priceGroups.length" variant="outline" @click="scrollToPrices">
-              {{ t('welcome.seePrices') }}
-            </BaseButton>
-          </div>
+      <div class="flex flex-col items-center gap-7 text-center">
+        <BrandLogo class="w-44 sm:w-48 md:w-56" />
+        <p class="label-caps text-accent">{{ t('welcome.eyebrow') }}</p>
+        <ScriptTitle as="h1" :title="t('welcome.title')" :script="t('welcome.script')" />
+        <!-- until the summary arrives, the built-in one holds its space without showing -->
+        <p
+          class="max-w-md text-lg wrap-break-word whitespace-pre-line text-ink-muted"
+          :class="{ invisible: summary === null }"
+          >{{ summary ?? t('welcome.intro') }}</p
+        >
+        <div class="flex flex-wrap justify-center gap-3">
+          <BaseButton :to="{ name: 'booking' }">{{ t('welcome.book') }}</BaseButton>
+          <BaseButton v-if="priceGroups.length" variant="outline" @click="scrollToPrices">
+            {{ t('welcome.seePrices') }}
+          </BaseButton>
         </div>
-        <BrandLogo class="mx-auto w-56 sm:w-64 md:w-72" />
       </div>
     </PageSection>
 
