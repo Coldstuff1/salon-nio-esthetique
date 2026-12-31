@@ -50,6 +50,15 @@ public class NotificationMessages {
         return params;
     }
 
+    /** Adds the employee's directions and other information, {@code locationDetails}, when they have some. */
+    static Map<String, String> confirmationParams(@Nullable Employee employee, Instant startsAt) {
+        Map<String, String> params = appointmentParams(employee, startsAt);
+        if (employee != null && employee.getLocationDetails() != null) {
+            params.put("locationDetails", employee.getLocationDetails());
+        }
+        return params;
+    }
+
     public Text text(Notification notification, Locale locale) {
         NotificationType type = notification.getType();
         Map<String, String> params = notifications.params(notification);
@@ -68,6 +77,9 @@ public class NotificationMessages {
         };
         if (params.get("location") != null) {
             body += " " + message("notification.location", locale, params.get("location"));
+        }
+        if (params.get("locationDetails") != null) {
+            body += "\n" + message("notification.locationDetails", locale, params.get("locationDetails"));
         }
         String action = notification.getLink() == null ? null : message(prefix + "action", locale);
         return new Text(message(prefix + "title", locale), body, action);

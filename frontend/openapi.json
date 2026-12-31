@@ -4372,6 +4372,11 @@
             "type" : [ "string", "null" ],
             "maxLength" : 255,
             "minLength" : 0
+          },
+          "locationDetails" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 1000,
+            "minLength" : 0
           }
         },
         "required" : [ "displayName" ]
@@ -4462,6 +4467,9 @@
             "type" : [ "string", "null" ]
           },
           "location" : {
+            "type" : [ "string", "null" ]
+          },
+          "locationDetails" : {
             "type" : [ "string", "null" ]
           },
           "photoUrl" : {
@@ -5358,6 +5366,9 @@
             "type" : "string"
           },
           "employeeLocation" : {
+            "type" : [ "string", "null" ]
+          },
+          "employeeLocationDetails" : {
             "type" : [ "string", "null" ]
           },
           "startsAt" : {

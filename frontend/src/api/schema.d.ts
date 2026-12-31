@@ -841,6 +841,7 @@ export interface components {
             displayName: string;
             bio?: string | null;
             location?: string | null;
+            locationDetails?: string | null;
         };
         Availability: {
             /** Format: int32 */
@@ -880,6 +881,7 @@ export interface components {
             displayName: string;
             bio?: string | null;
             location?: string | null;
+            locationDetails?: string | null;
             /** Format: uri */
             photoUrl?: string | null;
             active: boolean;
@@ -1182,6 +1184,7 @@ export interface components {
             employeeId: string;
             employeeName: string;
             employeeLocation?: string | null;
+            employeeLocationDetails?: string | null;
             /** Format: date-time */
             startsAt: string;
             /** Format: date-time */

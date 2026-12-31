@@ -85,7 +85,8 @@ class ReminderJobsIntegrationTest {
 
     @Test
     void remindersSayWhereToGoWhenTheEmployeeHasALocation() {
-        jdbc.sql("UPDATE employee SET location = '12 rue Principale' WHERE id = ?").param(employeeId).update();
+        jdbc.sql("UPDATE employee SET location = '12 rue Principale', location_details = 'Code 4321' WHERE id = ?")
+                .param(employeeId).update();
         Instant now = at(DAY.plusDays(20), 10, 0);
         booking(employeeId, now.plus(Duration.ofHours(20)), "RESERVED", now.minus(Duration.ofDays(3)));
         booking(otherEmployeeId, now.plus(Duration.ofHours(22)), "RESERVED", now.minus(Duration.ofDays(3)));

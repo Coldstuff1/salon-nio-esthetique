@@ -43,6 +43,13 @@ const dialogOpen = ref(false)
 
         <BookingCard :booking="booking">
           <template #details>
+            <div
+              v-if="booking.employeeLocationDetails && booking.status === 'RESERVED'"
+              class="flex flex-col gap-1 border-t border-line-soft pt-4 text-sm"
+            >
+              <p class="label-caps text-ink-muted">{{ t('myBookings.locationDetails') }}</p>
+              <p class="wrap-anywhere whitespace-pre-line">{{ booking.employeeLocationDetails }}</p>
+            </div>
             <div v-if="booking.notes" class="flex flex-col gap-1 border-t border-line-soft pt-4 text-sm">
               <p class="label-caps text-ink-muted">{{ t('booking.notes') }}</p>
               <p class="whitespace-pre-line">{{ booking.notes }}</p>
