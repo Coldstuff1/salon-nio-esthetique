@@ -5,6 +5,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -150,11 +151,13 @@ class NotificationIntegrationTest {
     void cancellingNotifiesWhoeverDidntCancel() throws Exception {
         String bookingId = book();
         awaitCount(employee(), 1);
-        mockMvc.perform(post("/api/bookings/" + bookingId + "/cancel").with(employee()))
+        send(post("/api/bookings/" + bookingId + "/cancel"), employee(), Map.of("reason", "Raison du salon"))
                 .andExpect(status().isOk());
 
+        // the reason can be sensitive: it's only on the booking the notification links to
         await().untilAsserted(() -> mockMvc.perform(get("/api/me/notifications").with(customer()))
-                .andExpect(jsonPath("$[?(@.type == 'BOOKING_CANCELLED')].params.employeeName").value("Julie Roy")));
+                .andExpect(jsonPath("$[?(@.type == 'BOOKING_CANCELLED')].params.employeeName").value("Julie Roy"))
+                .andExpect(content().string(Matchers.not(Matchers.containsString("Raison du salon")))));
         // the employee only has the booking itself: they cancelled, so they aren't told (the client's notification
         // above is written in the same transaction their own would have been)
         mockMvc.perform(get("/api/me/notifications").with(employee()))
@@ -165,12 +168,13 @@ class NotificationIntegrationTest {
     void clientCancellingFarAheadOnlyNotifiesTheEmployee() throws Exception {
         String bookingId = book();
         awaitCount(customer(), 1);
-        mockMvc.perform(post("/api/bookings/" + bookingId + "/cancel").with(customer()))
+        send(post("/api/bookings/" + bookingId + "/cancel"), customer(), Map.of("reason", "Raison de la cliente"))
                 .andExpect(status().isOk());
 
         await().untilAsserted(() -> mockMvc.perform(get("/api/me/notifications").with(employee()))
                 .andExpect(jsonPath("$[?(@.type == 'STAFF_BOOKING_CANCELLED')].params.customerName")
-                        .value("Marie Tremblay")));
+                        .value("Marie Tremblay"))
+                .andExpect(content().string(Matchers.not(Matchers.containsString("Raison de la cliente")))));
         mockMvc.perform(get("/api/me/notifications").with(customer()))
                 .andExpect(jsonPath("$[*].type").value(Matchers.contains("BOOKING_CONFIRMED")));
         mockMvc.perform(get("/api/me/notifications").with(admin()))

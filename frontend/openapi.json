@@ -2702,6 +2702,15 @@
             "format" : "uuid"
           }
         } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CancelRequest"
+              }
+            }
+          }
+        },
         "responses" : {
           "200" : {
             "description" : "OK",
@@ -5550,6 +5559,13 @@
           "notes" : {
             "type" : [ "string", "null" ]
           },
+          "cancellationReason" : {
+            "type" : [ "string", "null" ]
+          },
+          "cancelledBy" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "CUSTOMER", "SALON" ]
+          },
           "services" : {
             "type" : "array",
             "items" : {
@@ -5752,6 +5768,16 @@
           }
         },
         "required" : [ "employeeId", "serviceIds", "startsAt" ]
+      },
+      "CancelRequest" : {
+        "type" : "object",
+        "properties" : {
+          "reason" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 500,
+            "minLength" : 0
+          }
+        }
       },
       "EmployeeRequest" : {
         "type" : "object",

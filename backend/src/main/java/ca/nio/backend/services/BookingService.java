@@ -18,6 +18,7 @@ import ca.nio.backend.model.BookingCancelled;
 import ca.nio.backend.model.BookingProductLine;
 import ca.nio.backend.model.BookingReserved;
 import ca.nio.backend.model.BookingStatus;
+import ca.nio.backend.model.CancelledBy;
 import ca.nio.backend.model.Customer;
 import ca.nio.backend.model.Employee;
 import ca.nio.backend.repositories.BookingRepository;
@@ -186,9 +187,11 @@ public class BookingService {
     /**
      * Cancels a reserved booking and returns its products to stock. Customers can cancel their own bookings
      * before they start; the assigned employee (while still active) and admins can cancel any time.
+     *
+     * @param reason why, for the other side to read; blank counts as none
      */
     @Transactional
-    public Booking cancel(UUID bookingId, UUID actorId, boolean admin) {
+    public Booking cancel(UUID bookingId, UUID actorId, boolean admin, @Nullable String reason) {
         Booking booking = bookings.findById(bookingId)
                 .filter(b -> admin || b.getEmployeeId().equals(actorId) || b.getCustomerId().equals(actorId))
                 .orElseThrow(() -> new NotFoundException(ErrorCode.BOOKING_NOT_FOUND, "Booking " + bookingId + " not found"));
@@ -201,6 +204,8 @@ public class BookingService {
             throw new ForbiddenException(ErrorCode.EMPLOYEE_INACTIVE, "Employee " + actorId + " is deactivated");
         }
         transition(booking, BookingStatus.CANCELLED);
+        booking.setCancelledBy(booking.getCustomerId().equals(actorId) ? CancelledBy.CUSTOMER : CancelledBy.SALON);
+        booking.setCancellationReason(reason == null || reason.isBlank() ? null : reason.strip());
         booking.getProducts().forEach(line ->
                 employees.releaseStock(booking.getEmployeeId(), line.productId(), line.quantity()));
         if (!booking.getProducts().isEmpty()) {

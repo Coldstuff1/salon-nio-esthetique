@@ -31,6 +31,10 @@ export default {
               text: 'Ce que vous choisissez de nous dire en réservant, comme des allergies, des sensibilités ou des préférences. Il peut s’agir de renseignements sur votre santé ; voyez « Renseignements sur la santé » plus bas.',
             },
             {
+              term: 'Les raisons d’annulation (facultatif)',
+              text: 'La raison que vous donnez en annulant un rendez-vous, ou celle que donne le salon lorsqu’il annule le vôtre.',
+            },
+            {
               term: 'Vos notifications',
               text: 'Les notifications qui vous sont envoyées, votre langue et vos réglages de notifications. Si vous activez les notifications poussées, aussi l’adresse et les clés que votre navigateur crée pour les recevoir, et le type de navigateur.',
             },
@@ -73,13 +77,14 @@ export default {
       blocks: [
         'Le champ de remarques est toujours facultatif. Si vous y mentionnez une allergie, un problème de peau ou un autre renseignement sur votre santé, vous acceptez que nous l’utilisions dans un seul but : préparer et réaliser vos soins de façon sécuritaire. N’y inscrivez que ce qui est utile à cette fin.',
         'Les remarques ne figurent ni dans nos courriels ni dans les notifications poussées. Vous pouvez aussi laisser le champ vide et en parler à votre esthéticienne en personne. Pour faire corriger ou effacer une remarque, écrivez-nous.',
+        'Il en va de même pour la raison que vous pouvez donner en annulant : elle est facultative, elle ne figure ni dans nos courriels ni dans nos notifications, et vous n’avez pas à y parler de votre santé. Elle nous sert uniquement à comprendre l’annulation et à gérer notre horaire.',
       ],
     },
     {
       id: 'consent',
       title: 'Votre consentement',
       blocks: [
-        'En nous fournissant vos renseignements après avoir été informé·e de cette politique, vous acceptez qu’ils soient utilisés aux fins décrites ici. Un nom et une adresse courriel sont nécessaires pour réserver en ligne ; votre numéro de téléphone et vos remarques sont facultatifs.',
+        'En nous fournissant vos renseignements après avoir été informé·e de cette politique, vous acceptez qu’ils soient utilisés aux fins décrites ici. Un nom et une adresse courriel sont nécessaires pour réserver en ligne ; votre numéro de téléphone, vos remarques et vos raisons d’annulation sont facultatifs.',
         'Vous pouvez retirer votre consentement en tout temps en nous écrivant. Il se peut alors que nous ne puissions pas maintenir votre compte ou vos rendez-vous à venir, et que nous devions conserver certains renseignements lorsque la loi l’exige.',
         'Pour un enfant de moins de 14 ans, le consentement et les renseignements doivent être donnés par un parent ou un tuteur.',
       ],
@@ -91,9 +96,9 @@ export default {
         'Au salon :',
         {
           list: [
-            'Votre esthéticienne voit votre nom, vos coordonnées, vos rendez-vous avec elle et vos remarques.',
+            'Votre esthéticienne voit votre nom, vos coordonnées, vos rendez-vous avec elle, vos remarques et les raisons d’annulation.',
             'Toutes les esthéticiennes du salon peuvent chercher une cliente ou un client par nom, courriel ou numéro de téléphone, afin de prendre un rendez-vous à sa place.',
-            'Les administrateurs peuvent voir tous les rendez-vous et les signalements de problème, et gèrent les comptes et les systèmes du site.',
+            'Les administrateurs peuvent voir tous les rendez-vous, y compris les raisons d’annulation, et les signalements de problème, et gèrent les comptes et les systèmes du site.',
           ],
         },
         'À l’extérieur du salon, nous faisons appel à ces fournisseurs, uniquement pour ce dont le site a besoin :',
@@ -139,7 +144,7 @@ export default {
               text: 'Tant que vous avez un compte ou fréquentez le salon, puis aussi longtemps que nos obligations légales le demandent. Vous pouvez nous demander de les supprimer plus tôt.',
             },
             {
-              term: 'Remarques',
+              term: 'Remarques et raisons d’annulation',
               text: 'Avec le rendez-vous auquel elles se rapportent, ou jusqu’à ce que vous nous demandiez de les effacer.',
             },
             {
@@ -165,7 +170,7 @@ export default {
             },
           ],
         },
-        'Lorsque vous demandez la suppression de vos renseignements, nous supprimons votre compte et retirons votre nom, vos coordonnées et vos remarques. Nous pouvons conserver dans nos registres la date, les soins et le prix des rendez-vous passés, sans votre nom.',
+        'Lorsque vous demandez la suppression de vos renseignements, nous supprimons votre compte et retirons votre nom, vos coordonnées, vos remarques et les raisons d’annulation. Nous pouvons conserver dans nos registres la date, les soins et le prix des rendez-vous passés, sans votre nom.',
       ],
     },
     {

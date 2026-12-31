@@ -55,10 +55,12 @@ public class BookingController {
     }
 
     @PostMapping("/{id}/cancel")
-    public BookingView cancel(@PathVariable UUID id, @AuthenticationPrincipal Jwt jwt, Authentication authentication) {
+    public BookingView cancel(@PathVariable UUID id, @AuthenticationPrincipal Jwt jwt, Authentication authentication,
+                              @Valid @RequestBody(required = false) @Nullable CancelRequest request) {
         boolean admin = authentication.getAuthorities().stream()
                 .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
-        return views.of(bookingService.cancel(id, CurrentUserService.userId(jwt), admin));
+        return views.of(bookingService.cancel(id, CurrentUserService.userId(jwt), admin,
+                request == null ? null : request.reason()));
     }
 
     @PostMapping("/{id}/complete")
@@ -77,6 +79,10 @@ public class BookingController {
                                  @NotEmpty @Size(max = 10) List<UUID> serviceIds,
                                  @Size(max = 10) @Nullable List<@Valid ProductSelection> products,
                                  @Size(max = 1000) @Nullable String notes) {
+    }
+
+    /** @param reason shown to the other side: the salon when the client cancels, the client when the salon does */
+    public record CancelRequest(@Size(max = 500) @Nullable String reason) {
     }
 
 }

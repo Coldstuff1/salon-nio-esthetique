@@ -6,10 +6,11 @@ import { problemMessage } from '@/api/problem'
 import BaseAlert from '@/components/ui/BaseAlert.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseDialog from '@/components/ui/BaseDialog.vue'
+import BaseTextarea from '@/components/ui/BaseTextarea.vue'
 import { useLocale } from '@/i18n'
 import { formatDate, formatTime } from '@/utils/format'
 
-/** Asks before cancelling; emits the cancelled booking so the page can show its new status. */
+/** Asks before cancelling, and why (optional; the other side can read it); emits the cancelled booking so the page can show its new status. */
 const props = withDefaults(
   defineProps<{ booking?: Schemas['BookingView']; perspective?: 'client' | 'staff' }>(),
   { perspective: 'client' },
@@ -19,10 +20,14 @@ const emit = defineEmits<{ cancelled: [booking: Schemas['BookingView']] }>()
 
 const { t } = useI18n()
 const { locale } = useLocale()
+const reason = ref('')
 const cancelling = ref(false)
 const error = ref<string>()
 
-watch(open, () => (error.value = undefined))
+watch(open, () => {
+  reason.value = ''
+  error.value = undefined
+})
 
 async function cancel() {
   if (!props.booking) return
@@ -35,6 +40,7 @@ async function cancel() {
       response,
     } = await api.POST('/api/bookings/{id}/cancel', {
       params: { path: { id: props.booking.id } },
+      body: { reason: reason.value.trim() || null },
     })
     if (data) {
       emit('cancelled', data)
@@ -61,6 +67,15 @@ async function cancel() {
         })
       }}
     </p>
+    <div class="mt-5">
+      <BaseTextarea
+        v-model="reason"
+        :label="t('myBookings.cancelReason')"
+        :hint="t(perspective === 'staff' ? 'staff.cancelReasonHint' : 'myBookings.cancelReasonHint')"
+        maxlength="500"
+        rows="3"
+      />
+    </div>
     <BaseAlert v-if="error" tone="danger" class="mt-4">{{ error }}</BaseAlert>
     <template #actions>
       <BaseButton variant="outline" @click="open = false">{{ t('myBookings.keep') }}</BaseButton>

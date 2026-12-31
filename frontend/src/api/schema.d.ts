@@ -1236,6 +1236,9 @@ export interface components {
             /** Format: int32 */
             subtotalCents: number;
             notes?: string | null;
+            cancellationReason?: string | null;
+            /** @enum {string|null} */
+            cancelledBy?: "CUSTOMER" | "SALON" | null;
             services: components["schemas"]["BookingServiceLine"][];
             products: components["schemas"]["BookingProductLine"][];
         };
@@ -1296,6 +1299,9 @@ export interface components {
             serviceIds: string[];
             products?: components["schemas"]["ProductSelection"][] | null;
             notes?: string | null;
+        };
+        CancelRequest: {
+            reason?: string | null;
         };
         EmployeeRequest: {
             /** Format: uuid */
@@ -3795,7 +3801,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CancelRequest"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {

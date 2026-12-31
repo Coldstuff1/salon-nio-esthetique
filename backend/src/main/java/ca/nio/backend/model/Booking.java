@@ -32,6 +32,8 @@ public class Booking {
     private BookingStatus status;
     private int subtotalCents;
     private String notes;
+    private String cancellationReason;
+    private CancelledBy cancelledBy;
     private Instant createdAt;
     @Version
     private Integer version;

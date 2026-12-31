@@ -31,6 +31,10 @@ export default {
               text: 'Anything you choose to tell us when booking, such as allergies, sensitivities or preferences. This can include health information; see “Health information” below.',
             },
             {
+              term: 'Cancellation reasons (optional)',
+              text: 'The reason you give when you cancel an appointment, or the one the salon gives when it cancels yours.',
+            },
+            {
               term: 'Your notifications',
               text: 'The notifications sent to you, your language and your notification settings. If you turn on push notifications, also the address and keys your browser creates to receive them, and the browser’s type.',
             },
@@ -73,13 +77,14 @@ export default {
       blocks: [
         'The notes field is always optional. If you mention an allergy, a skin condition or other health information there, you agree to us using it for one purpose: preparing and performing your treatments safely. Share only what is useful for that.',
         'Notes don’t appear in our emails or push notifications. You can also leave the field empty and talk to your aesthetician in person. To have a note corrected or erased, write to us.',
+        'The same goes for the reason you can give when cancelling: it is optional, it doesn’t appear in our emails or notifications, and you don’t need to mention your health. We use it only to understand the cancellation and manage our schedule.',
       ],
     },
     {
       id: 'consent',
       title: 'Your consent',
       blocks: [
-        'By giving us your information after being informed of this policy, you agree to its use for the purposes described here. A name and an email address are needed to book online; your phone number and notes are optional.',
+        'By giving us your information after being informed of this policy, you agree to its use for the purposes described here. A name and an email address are needed to book online; your phone number, notes and cancellation reasons are optional.',
         'You can withdraw your consent at any time by writing to us. We may then be unable to keep your account or your upcoming appointments, and we may have to keep some information where the law requires it.',
         'For a child under 14, a parent or guardian must give consent and provide the information.',
       ],
@@ -91,9 +96,9 @@ export default {
         'Within the salon:',
         {
           list: [
-            'Your aesthetician sees your name, contact details, appointments with them and notes.',
+            'Your aesthetician sees your name, contact details, appointments with them, notes and cancellation reasons.',
             'All the salon’s aestheticians can search for clients by name, email or phone number, in order to book appointments for them.',
-            'Administrators can see all appointments and problem reports, and manage accounts and the site’s systems.',
+            'Administrators can see all appointments, including cancellation reasons, and problem reports, and manage accounts and the site’s systems.',
           ],
         },
         'Outside the salon, we use these service providers, only for what the site needs:',
@@ -138,7 +143,10 @@ export default {
               term: 'Account, profile and appointments',
               text: 'For as long as you have an account or are a client, then for as long as needed for our legal obligations. You can ask us to delete them sooner.',
             },
-            { term: 'Notes', text: 'With the appointment they belong to, or until you ask us to erase them.' },
+            {
+              term: 'Notes and cancellation reasons',
+              text: 'With the appointment they belong to, or until you ask us to erase them.',
+            },
             {
               term: 'Notifications',
               text: '90 days after you read them, or one year if you don’t. The record that an email or push notification was sent is kept for 30 days.',
@@ -162,7 +170,7 @@ export default {
             },
           ],
         },
-        'When you ask us to delete your information, we delete your account and remove your name, contact details and notes. We may keep the date, treatments and price of past appointments, without your name, for our records.',
+        'When you ask us to delete your information, we delete your account and remove your name, contact details, notes and cancellation reasons. We may keep the date, treatments and price of past appointments, without your name, for our records.',
       ],
     },
     {
