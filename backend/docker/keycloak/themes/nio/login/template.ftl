@@ -190,6 +190,11 @@
         <@loginFooter.content/>
     </main>
 
+    <#-- the site's page (frontend/src/router); in a new tab, so a half-filled registration form isn't lost -->
+    <#if client?? && client.clientId == "nio-frontend" && client.baseUrl?has_content>
+        <a class="link nio-small nio-privacy" href="${client.baseUrl?remove_ending("/")}/privacy" target="_blank" rel="noopener">${msg("nioPrivacy")}</a>
+    </#if>
+
     <p class="nio-signature"><span class="nio-font-script">Esthétique</span></p>
 </div>
 </body>

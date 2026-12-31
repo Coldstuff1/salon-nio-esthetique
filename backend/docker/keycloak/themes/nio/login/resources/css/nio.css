@@ -311,6 +311,10 @@ a {
   color: var(--c-danger);
 }
 
+.nio-privacy {
+  margin-top: 1.5rem;
+}
+
 .nio-signature {
   margin-top: 1.5rem;
   font-size: 2rem;

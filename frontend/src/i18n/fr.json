@@ -267,7 +267,11 @@
     "adminBugReport": "Signalement",
     "notifications": "Notifications",
     "notificationSettings": "Réglages des notifications",
-    "unsubscribe": "Désabonnement"
+    "unsubscribe": "Désabonnement",
+    "privacy": "Politique de confidentialité"
+  },
+  "privacy": {
+    "updated": "Dernière mise à jour :"
   },
   "errors": {
     "notFoundTitle": "Page introuvable",

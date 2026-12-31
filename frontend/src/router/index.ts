@@ -63,6 +63,13 @@ export const router = createRouter({
       component: () => import('@/views/public/BookView.vue'),
       meta: { title: 'nav.booking' },
     },
+    // also linked from Keycloak's pages (the nio login theme's template.ftl)
+    {
+      path: '/privacy',
+      name: 'privacy',
+      component: () => import('@/views/public/PrivacyView.vue'),
+      meta: { title: 'pages.privacy' },
+    },
 
     {
       path: '/account',

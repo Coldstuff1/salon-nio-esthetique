@@ -267,7 +267,11 @@
     "adminBugReport": "Bug report",
     "notifications": "Notifications",
     "notificationSettings": "Notification settings",
-    "unsubscribe": "Unsubscribe"
+    "unsubscribe": "Unsubscribe",
+    "privacy": "Privacy policy"
+  },
+  "privacy": {
+    "updated": "Last updated:"
   },
   "errors": {
     "notFoundTitle": "Page not found",
