@@ -20,7 +20,12 @@ import java.time.temporal.TemporalAdjusters;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -468,6 +473,110 @@ class BookingFlowIntegrationTest {
     }
 
     @Test
+    void clientsLeaveTheCooldownBetweenBookings() throws Exception {
+        book(at(10, 0), 0).andExpect(status().isCreated());
+        expectSlots(monday, 2);
+
+        // also applies around bookings made before it was set
+        setCooldown(employee(), 15)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.bookingCooldownMinutes").value(15));
+        expectSlots(monday, 0);
+        for (Instant tooClose : List.of(at(9, 0), at(11, 0))) {
+            book(tooClose, 0)
+                    .andExpect(status().isConflict())
+                    .andExpect(jsonPath("$.code").value("slot-taken"));
+        }
+
+        setCooldown(employee(), 0).andExpect(status().isOk());
+        book(at(11, 0), 0).andExpect(status().isCreated());
+    }
+
+    @Test
+    void theCooldownCanRunPastClosing() throws Exception {
+        setCooldown(employee(), 60).andExpect(status().isOk());
+
+        expectSlots(monday, 9);
+        book(at(11, 0), 0).andExpect(status().isCreated());
+        // 9:00 to 10:00 is the only one that ends an hour before 11:00
+        expectSlots(monday, 1);
+        book(at(9, 0), 0).andExpect(status().isCreated());
+    }
+
+    @Test
+    void employeesBookIntoTheirOwnCooldown() throws Exception {
+        setCooldown(employee(), 30).andExpect(status().isOk());
+        book(at(10, 0), 0).andExpect(status().isCreated());
+
+        mockMvc.perform(get("/api/staff/me/slots").with(employee())
+                        .param("date", monday.toString()).param("serviceIds", facial.getId().toString()))
+                .andExpect(jsonPath("$.length()").value(2));
+        Map<String, Object> who = Map.of("customerId", customerId);
+        staffBook(who, at(11, 0), 0).andExpect(status().isCreated());
+        staffBook(who, at(9, 30), 0)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("slot-taken"));
+    }
+
+    @Test
+    void theCooldownOutlastsACompletedBookingButNotACancelledOrMissedOne() throws Exception {
+        setCooldown(employee(), 15).andExpect(status().isOk());
+
+        String completed = bookingId(book(at(9, 0), 0));
+        mockMvc.perform(post("/api/bookings/" + completed + "/complete").with(employee()))
+                .andExpect(status().isOk());
+        book(at(10, 0), 0)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("slot-taken"));
+
+        String missed = bookingId(book(at(10, 15), 0));
+        mockMvc.perform(post("/api/bookings/" + missed + "/no-show").with(employee()))
+                .andExpect(status().isOk());
+        String cancelled = bookingId(book(at(10, 15), 0));
+        mockMvc.perform(post("/api/bookings/" + cancelled + "/cancel").with(customer()))
+                .andExpect(status().isOk());
+        book(at(11, 0), 0).andExpect(status().isCreated());
+    }
+
+    @Test
+    void simultaneousBookingsStillLeaveTheCooldown() throws Exception {
+        setCooldown(employee(), 15).andExpect(status().isOk());
+        mockMvc.perform(get("/api/me").with(customer())).andExpect(status().isOk());
+
+        try (ExecutorService pool = Executors.newFixedThreadPool(2)) {
+            for (int week = 0; week < 3; week++) {
+                Duration later = Duration.ofDays(7L * week);
+                CyclicBarrier together = new CyclicBarrier(2);
+                List<Future<Integer>> results = Stream.of(at(9, 0), at(10, 0))
+                        .map(start -> pool.submit(() -> {
+                            together.await();
+                            return book(start.plus(later), 0).andReturn().getResponse().getStatus();
+                        }))
+                        .toList();
+                assertThat(List.of(results.get(0).get(), results.get(1).get()))
+                        .containsExactlyInAnyOrder(201, 409);
+            }
+        }
+    }
+
+    @Test
+    void theCooldownIsEachEmployeesOwn() throws Exception {
+        setCooldown(keycloakJwt(UUID.randomUUID(), "employee"), 240).andExpect(status().isOk());
+
+        book(at(10, 0), 0).andExpect(status().isCreated());
+        expectSlots(monday, 2);
+    }
+
+    @Test
+    void validatesTheCooldown() throws Exception {
+        for (Integer minutes : new Integer[] {-1, 241, null}) {
+            setCooldown(employee(), minutes)
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("validation"));
+        }
+    }
+
+    @Test
     void employeesBookForACustomerOnFile() throws Exception {
         String name = "Hélène " + UUID.randomUUID();
         send(put("/api/me/profile"), customer(), Map.of("displayName", name, "phone", "(514) 555-0142"))
@@ -652,6 +761,16 @@ class BookingFlowIntegrationTest {
 
     private ResultActions setNotice(JwtRequestPostProcessor auth, Integer hours) throws Exception {
         return send(put("/api/staff/me/booking-notice"), auth, java.util.Collections.singletonMap("hours", hours));
+    }
+
+    private ResultActions setCooldown(JwtRequestPostProcessor auth, Integer minutes) throws Exception {
+        return send(put("/api/staff/me/booking-cooldown"), auth,
+                java.util.Collections.singletonMap("minutes", minutes));
+    }
+
+    private static String bookingId(ResultActions created) throws Exception {
+        String body = created.andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        return com.jayway.jsonpath.JsonPath.read(body, "$.id");
     }
 
     private ResultActions setHorizon(JwtRequestPostProcessor auth, Integer days) throws Exception {

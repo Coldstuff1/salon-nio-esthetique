@@ -1,6 +1,7 @@
 package ca.nio.backend.repositories;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
@@ -32,8 +33,10 @@ public interface BookingRepository extends ListCrudRepository<Booking, UUID> {
     List<Booking> findByStatusAndEndsAtGreaterThanEqualAndEndsAtLessThan(BookingStatus status, Instant from,
                                                                           Instant to);
 
-    List<Booking> findByEmployeeIdAndStatusAndStartsAtBeforeAndEndsAtAfter(UUID employeeId, BookingStatus status,
-                                                                           Instant to, Instant from);
+    /** An employee's bookings in any of the statuses overlapping {@code [from, to)}. */
+    List<Booking> findByEmployeeIdAndStatusInAndStartsAtBeforeAndEndsAtAfter(UUID employeeId,
+                                                                             Collection<BookingStatus> statuses,
+                                                                             Instant to, Instant from);
 
     /** An employee's bookings of a treatment that start in {@code [from, to)} and weren't cancelled. */
     @Query("""

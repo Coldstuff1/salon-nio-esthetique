@@ -57,6 +57,14 @@ public class StaffService {
         return employees.save(employee);
     }
 
+    /** Sets how many minutes clients must leave free after each booking; 0 for none. Existing bookings stay. */
+    @Transactional
+    public Employee setBookingCooldown(UUID employeeId, int minutes) {
+        Employee employee = employee(employeeId);
+        employee.setBookingCooldownMinutes(minutes);
+        return employees.save(employee);
+    }
+
     @Transactional
     public TimeOff addTimeOff(UUID employeeId, Instant startsAt, Instant endsAt, String reason) {
         Employee employee = employee(employeeId);

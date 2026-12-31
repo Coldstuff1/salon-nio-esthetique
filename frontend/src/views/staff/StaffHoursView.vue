@@ -16,8 +16,8 @@ import { formatWeekday } from '@/utils/format'
 
 /**
  * The employee's usual week: one or more time ranges per day (e.g. around a lunch break), saved all at once.
- * Clients can only book inside these hours; time off removes days from them. How far ahead they can book
- * and the notice they must give are each saved on their own.
+ * Clients can only book inside these hours; time off removes days from them. How far ahead they can book,
+ * the notice they must give and the cooldown after each booking are each saved on their own.
  */
 interface Window {
   key: number
@@ -121,6 +121,47 @@ async function saveNoticeHours() {
   }
 }
 
+const MAX_COOLDOWN_MINUTES = 240
+/** How many minutes clients must leave free after each booking; an emptied number field gives ''. */
+const cooldown = ref<number | string>(0)
+const savedCooldown = ref(0)
+const cooldownDirty = computed(() => cooldown.value !== savedCooldown.value)
+const cooldownError = computed(() => {
+  const minutes = cooldown.value
+  const valid =
+    typeof minutes === 'number' && Number.isInteger(minutes) && minutes >= 0 && minutes <= MAX_COOLDOWN_MINUTES
+  return valid ? undefined : t('staff.cooldown.invalid', { max: MAX_COOLDOWN_MINUTES })
+})
+function resetCooldown(p: Schemas['StaffProfile']) {
+  cooldown.value = savedCooldown.value = p.bookingCooldownMinutes
+}
+
+const savingCooldown = ref(false)
+const cooldownResult = ref<{ tone: 'success' | 'danger'; text: string }>()
+async function saveCooldown() {
+  if (cooldownError.value) return
+  savingCooldown.value = true
+  cooldownResult.value = undefined
+  try {
+    const {
+      data,
+      error: problem,
+      response,
+    } = await api.PUT('/api/staff/me/booking-cooldown', { body: { minutes: Number(cooldown.value) } })
+    if (data) {
+      // not `profile`: that would reset hours being edited
+      resetCooldown(data)
+      cooldownResult.value = { tone: 'success', text: t('staff.cooldown.saved') }
+    } else {
+      cooldownResult.value = { tone: 'danger', text: problemMessage(problem, response) }
+    }
+  } catch (e) {
+    cooldownResult.value = { tone: 'danger', text: problemMessage(e) }
+  } finally {
+    savingCooldown.value = false
+  }
+}
+
 const days = [1, 2, 3, 4, 5, 6, 7]
 let nextKey = 0
 const week = ref<Record<number, Window[]>>({})
@@ -130,9 +171,10 @@ const snapshot = () =>
   JSON.stringify(days.map((d) => (week.value[d] ?? []).map((w) => [w.startTime, w.endTime])))
 
 watch(profile, (p) => {
-  // saving the hours shouldn't drop a limit or notice entered but not saved yet
+  // saving the hours shouldn't drop a limit, notice or cooldown entered but not saved yet
   if (p && !horizonDirty.value) resetHorizon(p)
   if (p && !noticeHoursDirty.value) resetNoticeHours(p)
+  if (p && !cooldownDirty.value) resetCooldown(p)
   const next: Record<number, Window[]> = {}
   for (const window of p?.availability ?? []) {
     ;(next[window.dayOfWeek] ??= []).push({
@@ -311,6 +353,38 @@ async function save() {
               {{ t('common.save') }}
             </BaseButton>
             <span v-if="noticeHoursDirty" class="text-sm text-ink-muted">{{ t('staff.unsaved') }}</span>
+          </div>
+        </form>
+
+        <form
+          class="flex flex-col gap-5 border-t border-line-soft pt-8"
+          novalidate
+          @submit.prevent="saveCooldown"
+        >
+          <BaseInput
+            v-model="cooldown"
+            type="number"
+            inputmode="numeric"
+            :min="0"
+            :max="MAX_COOLDOWN_MINUTES"
+            :step="1"
+            :label="t('staff.cooldown.label')"
+            :hint="t('staff.cooldown.hint')"
+            :error="cooldownError"
+            :disabled="savingCooldown"
+          />
+          <BaseAlert v-if="cooldownResult" :tone="cooldownResult.tone">{{
+            cooldownResult.text
+          }}</BaseAlert>
+          <div class="flex items-center gap-4">
+            <BaseButton
+              type="submit"
+              :loading="savingCooldown"
+              :disabled="!cooldownDirty || !!cooldownError"
+            >
+              {{ t('common.save') }}
+            </BaseButton>
+            <span v-if="cooldownDirty" class="text-sm text-ink-muted">{{ t('staff.unsaved') }}</span>
           </div>
         </form>
       </div>

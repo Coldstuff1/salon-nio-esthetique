@@ -36,17 +36,33 @@ public class AvailabilityService {
     private final BookingRepository bookings;
     private final SalonProperties salon;
 
-    /** Start times on {@code date} where {@code durationMinutes} fits entirely within free time. */
-    public List<Instant> freeSlots(Employee employee, LocalDate date, int durationMinutes) {
+    /**
+     * Start times on {@code date} where {@code durationMinutes} fits entirely within free time, at least
+     * {@code cooldown} away from other bookings.
+     */
+    public List<Instant> freeSlots(Employee employee, LocalDate date, int durationMinutes, Duration cooldown) {
         ZoneId zone = salon.zone();
         Instant dayStart = date.atStartOfDay(zone).toInstant();
         Instant dayEnd = date.plusDays(1).atStartOfDay(zone).toInstant();
-        List<Interval> busy = bookings.findByEmployeeIdAndStatusAndStartsAtBeforeAndEndsAtAfter(
-                        employee.getId(), BookingStatus.RESERVED, dayEnd, dayStart).stream()
-                .map(Interval::of)
-                .toList();
+        List<Interval> busy = busy(employee, dayStart, dayEnd, cooldown);
         return computeSlots(date, zone, employee.getAvailability(), employee.getTimeOff(), busy,
                 durationMinutes, salon.slotStepMinutes(), Instant.now());
+    }
+
+    /** Whether other bookings leave {@code [start, end)} free, with {@code cooldown} between them. */
+    public boolean isFree(Employee employee, Instant start, Instant end, Duration cooldown) {
+        return busy(employee, start, end, cooldown).stream().noneMatch(b -> b.overlaps(start, end));
+    }
+
+    /** What existing bookings block around {@code [from, to)}. */
+    private List<Interval> busy(Employee employee, Instant from, Instant to, Duration cooldown) {
+        // a completed booking no longer holds its time, but the employee still gets the cooldown after it
+        List<BookingStatus> statuses = cooldown.isZero() ? List.of(BookingStatus.RESERVED)
+                : List.of(BookingStatus.RESERVED, BookingStatus.COMPLETED);
+        return bookings.findByEmployeeIdAndStatusInAndStartsAtBeforeAndEndsAtAfter(
+                        employee.getId(), statuses, to.plus(cooldown), from.minus(cooldown)).stream()
+                .map(b -> Interval.blockedBy(b, cooldown))
+                .toList();
     }
 
     /**
@@ -110,8 +126,14 @@ public class AvailabilityService {
 
     record Interval(Instant start, Instant end) {
 
-        static Interval of(Booking booking) {
-            return new Interval(booking.getStartsAt(), booking.getEndsAt());
+        /**
+         * The time another service can't touch: the booking and the cooldown after it, plus as much before it for
+         * the other service's own cooldown. Once completed, only the cooldown after it is left.
+         */
+        static Interval blockedBy(Booking booking, Duration cooldown) {
+            Instant start = booking.getStatus() == BookingStatus.COMPLETED ? booking.getEndsAt()
+                    : booking.getStartsAt().minus(cooldown);
+            return new Interval(start, booking.getEndsAt().plus(cooldown));
         }
 
         boolean overlaps(Instant otherStart, Instant otherEnd) {
