@@ -576,7 +576,12 @@
       "terms": "cost {cost} → price {price} · {stock} in stock"
     },
     "home": {
-      "intro": "The treatment cards on the homepage, in the order visitors see them. They only present what the salon does: the bookable treatments and their prices are managed under Treatments.",
+      "intro": "The text visitors see on the homepage.",
+      "summary": "Summary",
+      "summaryIntro": "The paragraph under the homepage's title.",
+      "editSummary": "Edit summary",
+      "cards": "Treatment cards",
+      "cardsIntro": "The treatment cards on the homepage, in the order visitors see them. They only present what the salon does: the bookable treatments and their prices are managed under Treatments.",
       "add": "New card",
       "edit": "Edit card",
       "empty": "No cards. The section is hidden on the homepage.",

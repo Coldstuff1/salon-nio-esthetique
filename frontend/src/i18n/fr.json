@@ -576,7 +576,12 @@
       "terms": "coût {cost} → prix {price} · {stock} en stock"
     },
     "home": {
-      "intro": "Les cartes de soins de la page d'accueil, dans l'ordre où les visiteurs les voient. Elles présentent seulement ce que fait le salon : les soins réservables et leurs prix se gèrent sous Soins.",
+      "intro": "Les textes que les visiteurs voient sur la page d'accueil.",
+      "summary": "Résumé",
+      "summaryIntro": "Le paragraphe sous le titre de la page d'accueil.",
+      "editSummary": "Modifier le résumé",
+      "cards": "Cartes de soins",
+      "cardsIntro": "Les cartes de soins de la page d'accueil, dans l'ordre où les visiteurs les voient. Elles présentent seulement ce que fait le salon : les soins réservables et leurs prix se gèrent sous Soins.",
       "add": "Nouvelle carte",
       "edit": "Modifier la carte",
       "empty": "Aucune carte. La section est masquée sur la page d'accueil.",

@@ -20,6 +20,10 @@ import { useRequest } from '@/composables/useRequest'
 const { t } = useI18n()
 const { locale, localize } = useLocale()
 
+// the paragraph under the title, edited by admins; the built-in text only stands in when it can't be loaded
+const { data: homePage, error: homePageError } = useRequest(() => api.GET('/api/public/home-page'))
+const summary = computed(() => localize(homePage.value?.summary) ?? (homePageError.value ? t('welcome.intro') : null))
+
 // the treatment families the salon presents itself with, edited by admins; the live list and prices are below
 const { data: cards } = useRequest(() => api.GET('/api/public/home-cards'))
 const { data: services } = useRequest(() => api.GET('/api/public/services'))
@@ -47,9 +51,12 @@ function scrollToPrices() {
         <div class="flex flex-col items-center gap-7 text-center md:items-start md:text-left">
           <p class="label-caps text-accent">{{ t('welcome.eyebrow') }}</p>
           <ScriptTitle as="h1" :title="t('welcome.title')" :script="t('welcome.script')" />
-          <p class="max-w-md text-lg text-ink-muted">
-            {{ t('welcome.intro') }}
-          </p>
+          <!-- until the summary arrives, the built-in one holds its space without showing -->
+          <p
+            class="max-w-md text-lg wrap-break-word whitespace-pre-line text-ink-muted"
+            :class="{ invisible: summary === null }"
+            >{{ summary ?? t('welcome.intro') }}</p
+          >
           <div class="flex flex-wrap justify-center gap-3 md:justify-start">
             <BaseButton :to="{ name: 'booking' }">{{ t('welcome.book') }}</BaseButton>
             <BaseButton v-if="priceGroups.length" variant="outline" @click="scrollToPrices">
