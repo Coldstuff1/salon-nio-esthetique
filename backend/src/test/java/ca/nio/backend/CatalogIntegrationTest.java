@@ -1,5 +1,6 @@
 package ca.nio.backend;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -176,6 +177,29 @@ class CatalogIntegrationTest {
                 .andExpect(status().isOk());
         mockMvc.perform(get("/api/public/employees"))
                 .andExpect(jsonPath(path).value((Object) null));
+    }
+
+    /** They may hold a door code: only clients who booked see them. */
+    @Test
+    void employeesLocationDetailsStayOffThePublicSite() throws Exception {
+        UUID id = UUID.randomUUID();
+        JwtRequestPostProcessor employee = keycloakJwt(id, "employee");
+
+        send(put("/api/staff/me"), employee, Map.of("displayName", "Julie", "locationDetails", " Code 4321 \n"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.locationDetails").value("Code 4321"));
+        send(put("/api/staff/me"), employee, Map.of("displayName", "Julie", "locationDetails", "x".repeat(1001)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields[0]").value("locationDetails"));
+        for (String path : List.of("/api/public/employees", "/api/public/employees/" + id + "/offerings")) {
+            String body = mockMvc.perform(get(path)).andExpect(status().isOk())
+                    .andReturn().getResponse().getContentAsString();
+            assertThat(body).contains(id.toString()).doesNotContain("4321");
+        }
+
+        send(put("/api/staff/me"), employee, Map.of("displayName", "Julie", "locationDetails", "  "))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.locationDetails").value((Object) null));
     }
 
     @Test

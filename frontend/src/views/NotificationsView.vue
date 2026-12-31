@@ -42,7 +42,10 @@ function text(notification: Notification) {
       ? `notifications.types.${type}.body.${params.status}`
       : `notifications.types.${type}.body`
   const where = params.location ? ` ${t('notifications.location', { location: params.location })}` : ''
-  return { title: t(`notifications.types.${type}.title`), body: t(body, values) + where }
+  const details = params.locationDetails
+    ? `\n${t('notifications.locationDetails', { details: params.locationDetails })}`
+    : ''
+  return { title: t(`notifications.types.${type}.title`), body: t(body, values) + where + details }
 }
 
 function markedRead(ids: string[]) {
@@ -135,7 +138,7 @@ async function markAllRead() {
                     · {{ formatTime(notification.createdAt, locale) }}
                   </span>
                 </span>
-                <span class="text-sm break-words text-ink-muted">{{ text(notification).body }}</span>
+                <span class="text-sm break-words whitespace-pre-line text-ink-muted">{{ text(notification).body }}</span>
               </span>
             </button>
           </li>

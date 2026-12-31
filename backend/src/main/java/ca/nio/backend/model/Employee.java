@@ -30,6 +30,9 @@ public class Employee {
     /** Where clients go for their appointment, in the employee's own words; public. */
     @Nullable
     private String location;
+    /** Directions and other information, only for clients who have booked (it may hold a door code). */
+    @Nullable
+    private String locationDetails;
     private boolean active = true;
     /** Optional profile photo, a {@link Media} id. */
     @Nullable

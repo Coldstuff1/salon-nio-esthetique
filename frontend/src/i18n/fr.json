@@ -92,6 +92,7 @@
       "unsupported": "Ce navigateur ne peut pas afficher de notifications."
     },
     "location": "Lieu : {location}",
+    "locationDetails": "Informations supplémentaires : {details}",
     "types": {
       "BOOKING_CONFIRMED": {
         "title": "Rendez-vous confirmé",
@@ -383,6 +384,7 @@
     "tooLarge": "L'image dépasse {max} Mo."
   },
   "myBookings": {
+    "locationDetails": "Informations supplémentaires",
     "empty": "Vous n'avez pas encore de rendez-vous.",
     "upcoming": "À venir",
     "past": "Historique",
@@ -447,6 +449,9 @@
       "location": "Lieu",
       "locationHint": "Où se rendre pour un rendez-vous, par exemple l'adresse. Visible par toute personne qui visite le site.",
       "locationInvalid": "Entrez au plus 255 caractères.",
+      "locationDetails": "Informations supplémentaires",
+      "locationDetailsHint": "Indications pour s'y rendre, stationnement, code d'entrée, etc. Visibles seulement après une réservation, sur la page du rendez-vous et dans la confirmation envoyée.",
+      "locationDetailsInvalid": "Entrez au plus 1000 caractères.",
       "viewPublic": "Voir ma page publique"
     },
     "hours": {

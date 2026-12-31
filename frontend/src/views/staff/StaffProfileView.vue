@@ -61,14 +61,16 @@ async function save(
   }
 }
 
-// the name, bio and location clients read on the team page
+// the name, bio and location clients read on the team page, and the details they get once booked
 const displayName = ref('')
 const bio = ref('')
 const location = ref('')
+const locationDetails = ref('')
 watch(profile, (p) => {
   displayName.value = p?.displayName ?? ''
   bio.value = p?.bio ?? ''
   location.value = p?.location ?? ''
+  locationDetails.value = p?.locationDetails ?? ''
 })
 const detailsSaving = ref(false)
 const detailsNotice = ref<{ tone: 'success' | 'danger'; text: string }>()
@@ -84,6 +86,7 @@ async function saveDetails() {
         displayName: displayName.value.trim(),
         bio: bio.value.trim() || null,
         location: location.value.trim() || null,
+        locationDetails: locationDetails.value.trim() || null,
       },
     })
     if (data) {
@@ -142,6 +145,13 @@ async function saveDetails() {
             :hint="t('staff.profile.locationHint')"
             :error="invalid.includes('location') ? t('staff.profile.locationInvalid') : undefined"
             maxlength="255"
+          />
+          <BaseTextarea
+            v-model="locationDetails"
+            :label="t('staff.profile.locationDetails')"
+            :hint="t('staff.profile.locationDetailsHint')"
+            :error="invalid.includes('locationDetails') ? t('staff.profile.locationDetailsInvalid') : undefined"
+            maxlength="1000"
           />
           <BaseAlert v-if="detailsNotice" :tone="detailsNotice.tone">{{ detailsNotice.text }}</BaseAlert>
           <div class="flex flex-wrap items-center gap-3">

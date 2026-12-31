@@ -92,6 +92,7 @@
       "unsupported": "This browser can't show notifications."
     },
     "location": "Location: {location}",
+    "locationDetails": "Additional information: {details}",
     "types": {
       "BOOKING_CONFIRMED": {
         "title": "Appointment confirmed",
@@ -383,6 +384,7 @@
     "tooLarge": "The image is larger than {max} MB."
   },
   "myBookings": {
+    "locationDetails": "Additional information",
     "empty": "You don't have any appointments yet.",
     "upcoming": "Upcoming",
     "past": "History",
@@ -447,6 +449,9 @@
       "location": "Location",
       "locationHint": "Where clients come for their appointment, e.g. the address. Anyone visiting the site can see it.",
       "locationInvalid": "Enter at most 255 characters.",
+      "locationDetails": "Additional information",
+      "locationDetailsHint": "Directions, parking, door code, etc. Shown only to clients who have booked, on their appointment and in the confirmation they receive.",
+      "locationDetailsInvalid": "Enter at most 1000 characters.",
       "viewPublic": "View my public page"
     },
     "hours": {

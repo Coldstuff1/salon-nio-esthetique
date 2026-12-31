@@ -143,12 +143,14 @@ class NotificationEmailIntegrationTest {
     /** Braces and quotes mean something in message patterns, but not in what an employee typed. */
     @Test
     void confirmationEmailsSayWhereToGo() throws Exception {
-        send(put("/api/staff/me"), employee(), Map.of("displayName", "Julie Roy", "location", "12 rue de l'Église {B}"))
+        send(put("/api/staff/me"), employee(), Map.of("displayName", "Julie Roy", "location", "12 rue de l'Église {B}",
+                "locationDetails", "Porte de côté, code {4321}.\nN'utilisez pas la sonnette."))
                 .andExpect(status().isOk());
         book();
 
-        assertThat(JsonPath.<String>read(awaitEmail(customerEmail), "$.Text"))
-                .contains("est confirmé. À bientôt ! Lieu : 12 rue de l'Église {B}");
+        assertThat(JsonPath.<String>read(awaitEmail(customerEmail), "$.Text").replace("\r\n", "\n"))
+                .contains("est confirmé. À bientôt ! Lieu : 12 rue de l'Église {B}\n"
+                        + "Informations supplémentaires : Porte de côté, code {4321}.\nN'utilisez pas la sonnette.");
     }
 
     @Test
