@@ -172,6 +172,67 @@ class BookingFlowIntegrationTest {
     }
 
     @Test
+    void theSalonSeesWhyTheCustomerCancelled() throws Exception {
+        String id = bookingId(book(at(9, 0), 0));
+        send(post("/api/bookings/" + id + "/cancel"), customer(), Map.of("reason", "  Je suis malade \n"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.cancellationReason").value("Je suis malade"))
+                .andExpect(jsonPath("$.cancelledBy").value("CUSTOMER"));
+
+        mockMvc.perform(get("/api/staff/me/schedule").with(employee())
+                        .param("from", at(0, 0).toString()).param("to", at(23, 0).toString()))
+                .andExpect(jsonPath("$[0].cancellationReason").value("Je suis malade"))
+                .andExpect(jsonPath("$[0].cancelledBy").value("CUSTOMER"));
+        mockMvc.perform(get("/api/admin/bookings").with(keycloakJwt(UUID.randomUUID(), "admin"))
+                        .param("from", at(0, 0).toString()).param("to", at(23, 0).toString())
+                        .param("employeeId", employeeId.toString()))
+                .andExpect(jsonPath("$[0].cancellationReason").value("Je suis malade"))
+                .andExpect(jsonPath("$[0].cancelledBy").value("CUSTOMER"));
+    }
+
+    @Test
+    void theCustomerSeesWhyTheSalonCancelled() throws Exception {
+        for (JwtRequestPostProcessor staff : List.of(employee(), keycloakJwt(UUID.randomUUID(), "admin"))) {
+            String id = bookingId(book(at(9, 0), 0));
+            send(post("/api/bookings/" + id + "/cancel"), staff, Map.of("reason", "Dégât d'eau au salon"))
+                    .andExpect(status().isOk());
+
+            mockMvc.perform(get("/api/bookings/mine").with(customer()))
+                    .andExpect(jsonPath("$[?(@.id == '" + id + "')].cancellationReason").value("Dégât d'eau au salon"))
+                    .andExpect(jsonPath("$[?(@.id == '" + id + "')].cancelledBy").value("SALON"));
+        }
+    }
+
+    @Test
+    void theCancellationReasonIsOptional() throws Exception {
+        String withoutBody = bookingId(book(at(9, 0), 0));
+        mockMvc.perform(post("/api/bookings/" + withoutBody + "/cancel").with(customer()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("CANCELLED"))
+                .andExpect(jsonPath("$.cancellationReason").isEmpty())
+                .andExpect(jsonPath("$.cancelledBy").value("CUSTOMER"));
+
+        String blank = bookingId(book(at(9, 0), 0));
+        send(post("/api/bookings/" + blank + "/cancel"), customer(), Map.of("reason", "   "))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("CANCELLED"))
+                .andExpect(jsonPath("$.cancellationReason").isEmpty());
+    }
+
+    @Test
+    void rejectsTooLongACancellationReason() throws Exception {
+        String id = bookingId(book(at(9, 0), 0));
+        send(post("/api/bookings/" + id + "/cancel"), customer(), Map.of("reason", "a".repeat(501)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("validation"));
+        mockMvc.perform(get("/api/bookings/mine").with(customer()))
+                .andExpect(jsonPath("$[0].status").value("RESERVED"));
+
+        send(post("/api/bookings/" + id + "/cancel"), customer(), Map.of("reason", "a".repeat(500)))
+                .andExpect(status().isOk());
+    }
+
+    @Test
     void scheduleShowsTheCustomersContactDetails() throws Exception {
         send(put("/api/me/profile"), customer(), Map.of("displayName", "Marie Tremblay", "phone", "514 555-0199"))
                 .andExpect(status().isOk())

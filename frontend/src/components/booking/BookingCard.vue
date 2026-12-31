@@ -7,7 +7,7 @@ import { useLocale } from '@/i18n'
 import { formatDate, formatPrice, formatTime } from '@/utils/format'
 
 /**
- * One appointment: when, with whom, what, and its status. Clients see their aesthetician and where to go; staff see the client
+ * One appointment: when, with whom, what, its status, and why it was cancelled. Clients see their aesthetician and where to go; staff see the client
  * and how to reach them. Actions go in the default slot.
  */
 withDefaults(defineProps<{ booking: Schemas['BookingView']; perspective?: 'client' | 'staff' }>(), {
@@ -63,6 +63,13 @@ const { locale, localize } = useLocale()
         <span class="tabular-nums">{{ formatPrice(booking.subtotalCents, locale) }}</span>
       </li>
     </ul>
+
+    <div v-if="booking.cancellationReason" class="flex flex-col gap-1 border-t border-line-soft pt-4 text-sm">
+      <p class="label-caps text-ink-muted">
+        {{ t(booking.cancelledBy === 'SALON' ? 'booking.salonReason' : 'booking.clientReason') }}
+      </p>
+      <p class="wrap-anywhere whitespace-pre-line">{{ booking.cancellationReason }}</p>
+    </div>
 
     <slot name="details" />
 

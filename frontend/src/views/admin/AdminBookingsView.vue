@@ -210,7 +210,17 @@ function replace(updated: Booking) {
                     <td class="px-4 py-3 text-right tabular-nums">
                       {{ formatPrice(booking.subtotalCents, locale) }}
                     </td>
-                    <td class="px-4 py-3"><BookingStatusBadge :status="booking.status" /></td>
+                    <td class="px-4 py-3">
+                      <BookingStatusBadge :status="booking.status" />
+                      <div v-if="booking.cancellationReason" class="mt-2 max-w-64">
+                        <p class="font-medium">
+                          {{
+                            t(booking.cancelledBy === 'SALON' ? 'booking.salonReason' : 'booking.clientReason')
+                          }}
+                        </p>
+                        <p class="wrap-anywhere whitespace-pre-line">{{ booking.cancellationReason }}</p>
+                      </div>
+                    </td>
                     <td class="px-4 py-3 text-right">
                       <BaseButton
                         v-if="booking.status === 'RESERVED'"
