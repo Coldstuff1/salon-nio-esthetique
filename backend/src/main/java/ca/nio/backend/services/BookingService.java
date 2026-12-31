@@ -63,28 +63,34 @@ public class BookingService {
         Instant now = Instant.now();
         Instant earliest = now.plus(Duration.ofHours(employee.getBookingNoticeHours()));
         Instant horizon = now.plus(Duration.ofDays(bookingHorizonDays(employee)));
-        return openSlots(employee, date, serviceIds).stream()
+        return openSlots(employee, date, serviceIds, cooldown(employee)).stream()
                 .filter(slot -> !slot.isBefore(earliest) && !slot.isAfter(horizon))
                 .toList();
     }
 
-    /** The employee's openings for their own use, whatever notice and horizon they set for clients. */
+    /** The employee's openings for their own use, whatever notice, horizon and cooldown they set for clients. */
     @Transactional(readOnly = true)
     public List<Instant> staffSlots(UUID employeeId, LocalDate date, List<UUID> serviceIds) {
-        return openSlots(activeEmployee(employeeId), date, serviceIds);
+        return openSlots(activeEmployee(employeeId), date, serviceIds, Duration.ZERO);
     }
 
-    private List<Instant> openSlots(Employee employee, LocalDate date, List<UUID> serviceIds) {
+    private List<Instant> openSlots(Employee employee, LocalDate date, List<UUID> serviceIds,
+                                    Duration cooldown) {
         Quote quote = priceCalculator.quote(employee, serviceIds, List.of());
         if (availability.fullOn(employee, date, serviceIds).isPresent()) {
             return List.of();
         }
-        return availability.freeSlots(employee, date, quote.totalDurationMinutes());
+        return availability.freeSlots(employee, date, quote.totalDurationMinutes(), cooldown);
+    }
+
+    private static Duration cooldown(Employee employee) {
+        return Duration.ofMinutes(employee.getBookingCooldownMinutes());
     }
 
     /**
      * A client books for themselves. They can only hold a few upcoming bookings, between the employee's minimum
-     * notice and booking horizon; two simultaneous requests can overshoot that cap by one, which is fine.
+     * notice and booking horizon; two simultaneous requests can overshoot that cap by one, which is fine. The
+     * employee's cooldown must fit between this booking and others.
      */
     @Transactional
     public Booking reserve(UUID customerId, ReserveCommand command) {
@@ -105,7 +111,7 @@ public class BookingService {
             throw new ConflictException(ErrorCode.TOO_MANY_BOOKINGS, "Clients can hold at most "
                     + salon.maxUpcomingBookings() + " upcoming bookings", Map.of("max", salon.maxUpcomingBookings()));
         }
-        return book(employee, customerId, command, customerId);
+        return book(employee, customerId, command, customerId, cooldown(employee));
     }
 
     /**
@@ -124,16 +130,20 @@ public class BookingService {
         Customer customer = customerId == null ? customerService.enter(employee.getId(), newCustomer)
                 : customers.findById(customerId).orElseThrow(() -> new NotFoundException(
                         ErrorCode.CUSTOMER_NOT_FOUND, "Customer " + customerId + " not found"));
-        return book(employee, customer.getId(), command, employee.getId());
+        return book(employee, customer.getId(), command, employee.getId(), Duration.ZERO);
     }
 
     /**
      * Books the slot and holds product stock. The {@code booking_no_overlap} constraint is the final guard
-     * against two concurrent reservations of the same time. For treatments with a daily limit, touching the
-     * employee locks their row until commit before that day's bookings are counted, so a concurrent reservation
-     * waits and then counts this one.
+     * against two concurrent reservations of the same time. It doesn't know about cooldowns or daily limits, so
+     * for those, touching the employee locks their row until commit before other bookings are looked at: a
+     * concurrent reservation waits and then sees this one. Staff bookings lock too, though they can ignore the
+     * cooldown, because clients' bookings have to see them.
+     *
+     * @param cooldown the time to leave free between this booking and others
      */
-    private Booking book(Employee employee, UUID customerId, ReserveCommand command, UUID bookedBy) {
+    private Booking book(Employee employee, UUID customerId, ReserveCommand command, UUID bookedBy,
+                         Duration cooldown) {
         Quote quote = priceCalculator.quote(employee, command.serviceIds(), command.products());
         Instant startsAt = command.startsAt();
         Instant endsAt = startsAt.plus(Duration.ofMinutes(quote.totalDurationMinutes()));
@@ -141,14 +151,13 @@ public class BookingService {
         if (!availability.isWithinWorkingHours(employee, startsAt, endsAt)) {
             throw new ConflictException(ErrorCode.OUTSIDE_WORKING_HOURS, "Employee isn't working at that time");
         }
-        if (!bookings.findByEmployeeIdAndStatusAndStartsAtBeforeAndEndsAtAfter(
-                employee.getId(), BookingStatus.RESERVED, endsAt, startsAt).isEmpty()) {
-            throw new ConflictException(ErrorCode.SLOT_TAKEN, "That time slot is already booked");
-        }
         boolean limited = quote.services().stream().anyMatch(line -> employee.serviceOffering(line.serviceTypeId())
                 .filter(o -> o.dailyLimit() != null).isPresent());
-        if (limited || !quote.products().isEmpty()) {
+        if (limited || !quote.products().isEmpty() || employee.getBookingCooldownMinutes() > 0) {
             employees.touch(employee.getId());
+        }
+        if (!availability.isFree(employee, startsAt, endsAt, cooldown)) {
+            throw new ConflictException(ErrorCode.SLOT_TAKEN, "That time slot is already booked");
         }
         if (limited) {
             LocalDate day = startsAt.atZone(salon.zone()).toLocalDate();

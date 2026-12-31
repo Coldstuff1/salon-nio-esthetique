@@ -119,6 +119,13 @@ public class StaffController {
         return profile(staffService.setBookingNotice(currentUser.employee(jwt).getId(), request.hours()));
     }
 
+    /** Sets how many minutes clients must leave free after each of this employee's bookings. */
+    @PutMapping("/booking-cooldown")
+    public StaffProfile setBookingCooldown(@AuthenticationPrincipal Jwt jwt,
+                                           @Valid @RequestBody BookingCooldownRequest request) {
+        return profile(staffService.setBookingCooldown(currentUser.employee(jwt).getId(), request.minutes()));
+    }
+
     @PostMapping("/time-off")
     @ResponseStatus(HttpStatus.CREATED)
     public TimeOff addTimeOff(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody TimeOffRequest request) {
@@ -155,7 +162,7 @@ public class StaffController {
         return views.of(bookingService.schedule(currentUser.employee(jwt).getId(), from, to));
     }
 
-    /** Start times the employee can book for a customer, past their notice and horizon for clients. */
+    /** Start times the employee can book for a customer, past their notice, horizon and cooldown for clients. */
     @GetMapping("/slots")
     public List<Instant> slots(@AuthenticationPrincipal Jwt jwt, @RequestParam LocalDate date,
                                @RequestParam @Size(max = 10) List<UUID> serviceIds) {
@@ -234,6 +241,10 @@ public class StaffController {
     public record BookingNoticeRequest(@NotNull @Min(0) @Max(72) Integer hours) {
     }
 
+    /** @param minutes how many minutes clients must leave free after each booking; 0 for none */
+    public record BookingCooldownRequest(@NotNull @Min(0) @Max(240) Integer minutes) {
+    }
+
     public record TimeOffRequest(@NotNull Instant startsAt, @NotNull Instant endsAt,
                                  @Size(max = 255) @Nullable String reason) {
     }
@@ -259,12 +270,13 @@ public class StaffController {
      * @param bookingHorizonDays        the employee's own limit on how far ahead clients book; null for the default
      * @param defaultBookingHorizonDays the salon's limit, for employees without their own
      * @param bookingNoticeHours        how many hours before the start clients must book; 0 for no minimum
+     * @param bookingCooldownMinutes    how many minutes clients must leave free after each booking; 0 for none
      */
     public record StaffProfile(UUID id, String displayName, @Nullable String bio, @Nullable String location,
                                @Nullable URI photoUrl,
                                boolean active,
                                @Nullable Integer bookingHorizonDays, long defaultBookingHorizonDays,
-                               int bookingNoticeHours,
+                               int bookingNoticeHours, int bookingCooldownMinutes,
                                List<Availability> availability, List<TimeOff> timeOff,
                                Set<ServiceOffering> serviceOfferings, Set<ProductOffering> productOfferings) {
 
@@ -272,7 +284,7 @@ public class StaffController {
             return new StaffProfile(employee.getId(), employee.getDisplayName(), employee.getBio(),
                     employee.getLocation(), photoUrl,
                     employee.isActive(), employee.getBookingHorizonDays(), defaultBookingHorizonDays,
-                    employee.getBookingNoticeHours(),
+                    employee.getBookingNoticeHours(), employee.getBookingCooldownMinutes(),
                     employee.getAvailability().stream()
                             .sorted(Comparator.comparingInt(Availability::dayOfWeek)
                                     .thenComparing(Availability::startTime))

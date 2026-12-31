@@ -477,6 +477,12 @@
       "invalid": "Enter a whole number from 0 to {max}.",
       "saved": "Minimum notice saved."
     },
+    "cooldown": {
+      "label": "Cooldown after each booking (minutes)",
+      "hint": "With 15 minutes, clients can book from 11:15 am after an appointment that ends at 11:00 am. You can still book this time yourself. 0 means no cooldown.",
+      "invalid": "Enter a whole number from 0 to {max}.",
+      "saved": "Cooldown saved."
+    },
     "timeOff": {
       "upcoming": "Upcoming time off",
       "none": "No time off planned.",

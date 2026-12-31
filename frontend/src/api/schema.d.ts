@@ -100,6 +100,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff/me/booking-cooldown": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["setBookingCooldown"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/me/availability": {
         parameters: {
             query?: never;
@@ -873,6 +889,8 @@ export interface components {
             defaultBookingHorizonDays: number;
             /** Format: int32 */
             bookingNoticeHours: number;
+            /** Format: int32 */
+            bookingCooldownMinutes: number;
             availability: components["schemas"]["Availability"][];
             timeOff: components["schemas"]["TimeOff"][];
             serviceOfferings: components["schemas"]["ServiceOffering"][];
@@ -918,6 +936,10 @@ export interface components {
         BookingHorizonRequest: {
             /** Format: int32 */
             days?: number | null;
+        };
+        BookingCooldownRequest: {
+            /** Format: int32 */
+            minutes: number;
         };
         AvailabilityRequest: {
             /** Format: int32 */
@@ -1785,6 +1807,66 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["BookingHorizonRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StaffProfile"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    setBookingCooldown: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookingCooldownRequest"];
             };
         };
         responses: {

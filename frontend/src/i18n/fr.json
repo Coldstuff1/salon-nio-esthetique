@@ -477,6 +477,12 @@
       "invalid": "Entrez un nombre entier de 0 à {max}.",
       "saved": "Préavis minimum enregistré."
     },
+    "cooldown": {
+      "label": "Pause après chaque rendez-vous (minutes)",
+      "hint": "Avec 15 minutes, les clients peuvent réserver à partir de 11 h 15 après un rendez-vous qui se termine à 11 h. Vous pouvez toujours réserver ce temps vous-même. 0 signifie aucune pause.",
+      "invalid": "Entrez un nombre entier de 0 à {max}.",
+      "saved": "Pause enregistrée."
+    },
     "timeOff": {
       "upcoming": "Congés à venir",
       "none": "Aucun congé prévu.",

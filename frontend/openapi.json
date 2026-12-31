@@ -552,6 +552,74 @@
         }
       }
     },
+    "/api/staff/me/booking-cooldown" : {
+      "put" : {
+        "tags" : [ "staff-controller" ],
+        "operationId" : "setBookingCooldown",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BookingCooldownRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StaffProfile"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Forbidden",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflict",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/staff/me/availability" : {
       "put" : {
         "tags" : [ "staff-controller" ],
@@ -4415,6 +4483,10 @@
             "type" : "integer",
             "format" : "int32"
           },
+          "bookingCooldownMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
           "availability" : {
             "type" : "array",
             "items" : {
@@ -4442,7 +4514,7 @@
             "uniqueItems" : true
           }
         },
-        "required" : [ "active", "availability", "bookingNoticeHours", "defaultBookingHorizonDays", "displayName", "id", "productOfferings", "serviceOfferings", "timeOff" ]
+        "required" : [ "active", "availability", "bookingCooldownMinutes", "bookingNoticeHours", "defaultBookingHorizonDays", "displayName", "id", "productOfferings", "serviceOfferings", "timeOff" ]
       },
       "TimeOff" : {
         "type" : "object",
@@ -4557,6 +4629,18 @@
             "minimum" : 1
           }
         }
+      },
+      "BookingCooldownRequest" : {
+        "type" : "object",
+        "properties" : {
+          "minutes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 240,
+            "minimum" : 0
+          }
+        },
+        "required" : [ "minutes" ]
       },
       "AvailabilityRequest" : {
         "type" : "object",

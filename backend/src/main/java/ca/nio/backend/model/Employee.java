@@ -39,6 +39,8 @@ public class Employee {
     private Integer bookingHorizonDays;
     /** How many hours before the start clients must book this employee; 0 means no minimum. */
     private int bookingNoticeHours;
+    /** How many minutes clients must leave free after each booking; 0 means none. */
+    private int bookingCooldownMinutes;
     @Version
     private Integer version;
 
