@@ -8,6 +8,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -21,6 +22,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
 
 import ca.nio.backend.model.Notification;
+import ca.nio.backend.model.NotificationType;
 import ca.nio.backend.repositories.NotificationRepository;
 import ca.nio.backend.services.NotificationMessages;
 import ca.nio.backend.services.NotificationService;
@@ -85,7 +87,7 @@ class ReminderJobsIntegrationTest {
 
     @Test
     void remindersSayWhereToGoWhenTheEmployeeHasALocation() {
-        jdbc.sql("UPDATE employee SET location = '12 rue Principale', location_details = 'Code 4321' WHERE id = ?")
+        jdbc.sql("UPDATE employee SET location = '12 rue Principale', location_details_en = 'Code 4321' WHERE id = ?")
                 .param(employeeId).update();
         Instant now = at(DAY.plusDays(20), 10, 0);
         booking(employeeId, now.plus(Duration.ofHours(20)), "RESERVED", now.minus(Duration.ofDays(3)));
@@ -98,6 +100,28 @@ class ReminderJobsIntegrationTest {
                 .hasSize(2)
                 .anySatisfy(body -> assertThat(body).endsWith("on the site. Location: 12 rue Principale"))
                 .anySatisfy(body -> assertThat(body).endsWith("You can cancel it on the site."));
+    }
+
+    /** Those sent before employees could write in both languages hold a single text. */
+    @Test
+    void confirmationsFallBackToTheDetailsTheyHave() {
+        Locale english = Locale.forLanguageTag("en-CA");
+        assertThat(confirmation(Map.of("locationDetailsFr", "Porte de côté"), english))
+                .endsWith("\nAdditional information: Porte de côté");
+        assertThat(confirmation(Map.of("locationDetailsEn", "Side door"), Locale.CANADA_FRENCH))
+                .endsWith("\nInformations supplémentaires : Side door");
+        assertThat(confirmation(Map.of("locationDetails", "Code 4321"), english))
+                .endsWith("\nAdditional information: Code 4321");
+    }
+
+    private String confirmation(Map<String, String> details, Locale locale) {
+        UUID recipientId = UUID.randomUUID();
+        Map<String, String> params = new HashMap<>(details);
+        params.put("employeeName", "Julie Roy");
+        params.put("startsAt", at(DAY, 10, 0).toString());
+        notificationService.notify(recipientId, NotificationType.BOOKING_CONFIRMED, params, null,
+                "BOOKING_CONFIRMED:" + recipientId);
+        return messages.text(notifications.latest(recipientId, 1).getFirst(), locale).body();
     }
 
     @Test

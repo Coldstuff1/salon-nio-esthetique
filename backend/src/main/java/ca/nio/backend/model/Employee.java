@@ -8,6 +8,7 @@ import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.Version;
+import org.springframework.data.relational.core.mapping.Embedded;
 import org.springframework.data.relational.core.mapping.MappedCollection;
 
 import lombok.Getter;
@@ -26,13 +27,16 @@ public class Employee {
     @Id
     private UUID id;
     private String displayName;
-    private String bio;
+    @Nullable
+    @Embedded.Nullable(prefix = "bio_")
+    private BilingualText bio;
     /** Where clients go for their appointment, in the employee's own words; public. */
     @Nullable
     private String location;
     /** Directions and other information, only for clients who have booked (it may hold a door code). */
     @Nullable
-    private String locationDetails;
+    @Embedded.Nullable(prefix = "location_details_")
+    private BilingualText locationDetails;
     private boolean active = true;
     /** Optional profile photo, a {@link Media} id. */
     @Nullable

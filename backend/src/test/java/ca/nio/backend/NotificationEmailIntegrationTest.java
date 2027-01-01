@@ -144,13 +144,27 @@ class NotificationEmailIntegrationTest {
     @Test
     void confirmationEmailsSayWhereToGo() throws Exception {
         send(put("/api/staff/me"), employee(), Map.of("displayName", "Julie Roy", "location", "12 rue de l'Église {B}",
-                "locationDetails", "Porte de côté, code {4321}.\nN'utilisez pas la sonnette."))
+                "locationDetails", Map.of("en", "Side door, code {4321}.",
+                        "fr", "Porte de côté, code {4321}.\nN'utilisez pas la sonnette.")))
                 .andExpect(status().isOk());
         book();
 
         assertThat(JsonPath.<String>read(awaitEmail(customerEmail), "$.Text").replace("\r\n", "\n"))
                 .contains("est confirmé. À bientôt ! Lieu : 12 rue de l'Église {B}\n"
                         + "Informations supplémentaires : Porte de côté, code {4321}.\nN'utilisez pas la sonnette.");
+    }
+
+    @Test
+    void confirmationEmailsGiveTheDetailsInTheClientsLanguage() throws Exception {
+        mockMvc.perform(get("/api/me").with(customer(claims -> claims.put("locale", "en"))))
+                .andExpect(status().isOk());
+        send(put("/api/staff/me"), employee(), Map.of("displayName", "Julie Roy",
+                "locationDetails", Map.of("en", "Side door", "fr", "Porte de côté")))
+                .andExpect(status().isOk());
+        book();
+
+        assertThat(JsonPath.<String>read(awaitEmail(customerEmail), "$.Text"))
+                .contains("Additional information: Side door").doesNotContain("Porte de côté");
     }
 
     @Test

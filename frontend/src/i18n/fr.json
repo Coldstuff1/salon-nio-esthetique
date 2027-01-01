@@ -146,6 +146,8 @@
     "system": "Système"
   },
   "locale": {
+    "editHint": "Changez de langue pour écrire l'autre version.",
+    "otherShown": "Laissé vide, la version anglaise s'affiche à la place.",
     "label": "Langue"
   },
   "prices": {
@@ -451,12 +453,13 @@
       "detailsTitle": "Présentation",
       "bio": "Présentation",
       "bioHint": "Quelques mots sur vous et vos spécialités, affichés sur la page Équipe.",
+      "bioInvalid": "Entrez au plus 2000 caractères dans chaque langue.",
       "location": "Lieu",
       "locationHint": "Où se rendre pour un rendez-vous, par exemple l'adresse. Visible par toute personne qui visite le site.",
       "locationInvalid": "Entrez au plus 255 caractères.",
       "locationDetails": "Informations supplémentaires",
       "locationDetailsHint": "Indications pour s'y rendre, stationnement, code d'entrée, etc. Visibles seulement après une réservation, sur la page du rendez-vous et dans la confirmation envoyée.",
-      "locationDetailsInvalid": "Entrez au plus 1000 caractères.",
+      "locationDetailsInvalid": "Entrez au plus 1000 caractères dans chaque langue.",
       "viewPublic": "Voir ma page publique"
     },
     "hours": {

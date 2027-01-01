@@ -5,14 +5,16 @@ import { api } from '@/api/http'
 import { ACCEPTED_IMAGE_TYPES, MAX_IMAGE_MB, uploadMedia } from '@/api/media'
 import { problemFields, problemMessage } from '@/api/problem'
 import ScriptTitle from '@/components/brand/ScriptTitle.vue'
+import LocaleSwitch from '@/components/layout/LocaleSwitch.vue'
 import PageSection from '@/components/layout/PageSection.vue'
+import BilingualTextarea from '@/components/staff/BilingualTextarea.vue'
 import PhotoUploader from '@/components/staff/PhotoUploader.vue'
 import BaseAlert from '@/components/ui/BaseAlert.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseInput from '@/components/ui/BaseInput.vue'
-import BaseTextarea from '@/components/ui/BaseTextarea.vue'
 import RequestState from '@/components/ui/RequestState.vue'
 import { useRequest } from '@/composables/useRequest'
+import { fromInputs, toInputs } from '@/utils/catalog'
 
 const { t } = useI18n()
 const { data: profile, loading, error, reload } = useRequest(() => api.GET('/api/staff/me'))
@@ -63,14 +65,14 @@ async function save(
 
 // the name, bio and location clients read on the team page, and the details they get once booked
 const displayName = ref('')
-const bio = ref('')
+const bio = ref(toInputs())
 const location = ref('')
-const locationDetails = ref('')
+const locationDetails = ref(toInputs())
 watch(profile, (p) => {
   displayName.value = p?.displayName ?? ''
-  bio.value = p?.bio ?? ''
+  bio.value = toInputs(p?.bio)
   location.value = p?.location ?? ''
-  locationDetails.value = p?.locationDetails ?? ''
+  locationDetails.value = toInputs(p?.locationDetails)
 })
 const detailsSaving = ref(false)
 const detailsNotice = ref<{ tone: 'success' | 'danger'; text: string }>()
@@ -84,9 +86,9 @@ async function saveDetails() {
     const { data, error, response } = await api.PUT('/api/staff/me', {
       body: {
         displayName: displayName.value.trim(),
-        bio: bio.value.trim() || null,
+        bio: fromInputs(bio.value),
         location: location.value.trim() || null,
-        locationDetails: locationDetails.value.trim() || null,
+        locationDetails: fromInputs(locationDetails.value),
       },
     })
     if (data) {
@@ -133,10 +135,16 @@ async function saveDetails() {
             required
             maxlength="120"
           />
-          <BaseTextarea
+          <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <p class="text-sm text-ink-muted">{{ t('locale.editHint') }}</p>
+            <LocaleSwitch />
+          </div>
+          <BilingualTextarea
             v-model="bio"
             :label="t('staff.profile.bio')"
             :hint="t('staff.profile.bioHint')"
+            :error="invalid.some((field) => field.startsWith('bio.')) ? t('staff.profile.bioInvalid') : undefined"
+            maxlength="2000"
             rows="6"
           />
           <BaseInput
@@ -146,11 +154,15 @@ async function saveDetails() {
             :error="invalid.includes('location') ? t('staff.profile.locationInvalid') : undefined"
             maxlength="255"
           />
-          <BaseTextarea
+          <BilingualTextarea
             v-model="locationDetails"
             :label="t('staff.profile.locationDetails')"
             :hint="t('staff.profile.locationDetailsHint')"
-            :error="invalid.includes('locationDetails') ? t('staff.profile.locationDetailsInvalid') : undefined"
+            :error="
+              invalid.some((field) => field.startsWith('locationDetails.'))
+                ? t('staff.profile.locationDetailsInvalid')
+                : undefined
+            "
             maxlength="1000"
           />
           <BaseAlert v-if="detailsNotice" :tone="detailsNotice.tone">{{ detailsNotice.text }}</BaseAlert>

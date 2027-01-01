@@ -4,16 +4,19 @@ import { useI18n } from 'vue-i18n'
 import { api, type Schemas } from '@/api/http'
 import { problemCode, problemFields, problemMessage } from '@/api/problem'
 import EmployeePortrait from '@/components/brand/EmployeePortrait.vue'
+import LocaleSwitch from '@/components/layout/LocaleSwitch.vue'
 import PageSection from '@/components/layout/PageSection.vue'
+import BilingualTextarea from '@/components/staff/BilingualTextarea.vue'
 import BaseAlert from '@/components/ui/BaseAlert.vue'
 import BaseBadge from '@/components/ui/BaseBadge.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseCheckbox from '@/components/ui/BaseCheckbox.vue'
 import BaseDialog from '@/components/ui/BaseDialog.vue'
 import BaseInput from '@/components/ui/BaseInput.vue'
-import BaseTextarea from '@/components/ui/BaseTextarea.vue'
 import RequestState from '@/components/ui/RequestState.vue'
 import { useRequest } from '@/composables/useRequest'
+import { useLocale } from '@/i18n'
+import { fromInputs, toInputs } from '@/utils/catalog'
 
 /**
  * Everyone on staff, including people who left. Accounts and the `employee` role live in Keycloak; here an
@@ -22,6 +25,7 @@ import { useRequest } from '@/composables/useRequest'
 type Employee = Schemas['AdminEmployee']
 
 const { t } = useI18n()
+const { localize } = useLocale()
 
 const { data: employees, loading, error, reload } = useRequest(() => api.GET('/api/admin/employees'))
 const sorted = computed(() =>
@@ -34,7 +38,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 const dialogOpen = ref(false)
 const editing = ref<Employee>()
-const form = ref({ id: '', displayName: '', bio: '', active: true })
+const form = ref({ id: '', displayName: '', bio: toInputs(), active: true })
 const invalid = ref<string[]>([])
 const formError = ref<string>()
 const saving = ref(false)
@@ -47,7 +51,7 @@ function open(employee?: Employee) {
   form.value = {
     id: employee?.id ?? '',
     displayName: employee?.displayName ?? '',
-    bio: employee?.bio ?? '',
+    bio: toInputs(employee?.bio),
     active: employee?.active ?? true,
   }
   invalid.value = []
@@ -59,7 +63,7 @@ async function save() {
   saving.value = true
   invalid.value = []
   formError.value = undefined
-  const details = { displayName: form.value.displayName.trim(), bio: form.value.bio.trim() || null }
+  const details = { displayName: form.value.displayName.trim(), bio: fromInputs(form.value.bio) }
   try {
     const {
       data,
@@ -97,7 +101,7 @@ async function toggle(employee: Employee) {
       ? await api.DELETE('/api/admin/employees/{id}', { params: { path: { id: employee.id } } })
       : await api.PUT('/api/admin/employees/{id}', {
           params: { path: { id: employee.id } },
-          body: { displayName: employee.displayName, bio: employee.bio ?? null, active: true },
+          body: { displayName: employee.displayName, bio: employee.bio ?? undefined, active: true },
         })
     if (response.ok) await reload()
     else listError.value = problemMessage(problem, response)
@@ -145,7 +149,7 @@ async function toggle(employee: Employee) {
                   {{ employee.active ? t('admin.active') : t('admin.inactive') }}
                 </BaseBadge>
               </div>
-              <p v-if="employee.bio" class="line-clamp-2 text-sm text-ink-muted">{{ employee.bio }}</p>
+              <p v-if="employee.bio" class="line-clamp-2 text-sm text-ink-muted">{{ localize(employee.bio) }}</p>
               <p class="font-mono text-xs text-ink-muted">{{ employee.id }}</p>
             </div>
             <div class="flex flex-wrap gap-2 sm:justify-end">
@@ -202,10 +206,16 @@ async function toggle(employee: Employee) {
           required
           maxlength="120"
         />
-        <BaseTextarea
+        <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <p class="text-sm text-ink-muted">{{ t('locale.editHint') }}</p>
+          <LocaleSwitch />
+        </div>
+        <BilingualTextarea
           v-model="form.bio"
           :label="t('staff.profile.bio')"
           :hint="t('admin.employees.bioHint')"
+          :error="invalid.some((field) => field.startsWith('bio.')) ? t('staff.profile.bioInvalid') : undefined"
+          maxlength="2000"
         />
         <BaseCheckbox v-if="editing" v-model="form.active" :label="t('admin.employees.activeLabel')" />
         <BaseAlert v-if="formError" tone="danger">{{ formError }}</BaseAlert>

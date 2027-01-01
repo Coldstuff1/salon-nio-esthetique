@@ -7,6 +7,7 @@ import java.util.UUID;
 
 import org.jspecify.annotations.Nullable;
 
+import ca.nio.backend.model.BilingualText;
 import ca.nio.backend.model.Booking;
 import ca.nio.backend.model.BookingProductLine;
 import ca.nio.backend.model.BookingServiceLine;
@@ -25,7 +26,7 @@ import ca.nio.backend.model.Employee;
  */
 public record BookingView(UUID id, UUID customerId, String customerName, @Nullable String customerEmail,
                           @Nullable String customerPhone, UUID employeeId, String employeeName,
-                          @Nullable String employeeLocation, @Nullable String employeeLocationDetails,
+                          @Nullable String employeeLocation, @Nullable BilingualText employeeLocationDetails,
                           Instant startsAt, Instant endsAt,
                           BookingStatus status, int subtotalCents, @Nullable String notes,
                           @Nullable String cancellationReason, @Nullable CancelledBy cancelledBy,

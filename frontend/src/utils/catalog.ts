@@ -1,4 +1,4 @@
-import type { LocalizedText } from '@/i18n'
+import type { BilingualText, LocalizedText } from '@/i18n'
 
 /**
  * Items grouped under the category `categoryOf` gives them (usually their localized `category`), categories
@@ -42,13 +42,13 @@ export function byDisplayOrder<T extends { name: LocalizedText; displayOrder?: n
   return byName(items, localize).sort((a, b) => rank(a) - rank(b))
 }
 
-/** Catalog text as the two inputs of an admin form, English and French. */
-export const toInputs = (text?: LocalizedText | null) => ({
+/** Catalog or employee text as the two inputs of an admin form, English and French. */
+export const toInputs = (text?: LocalizedText | BilingualText | null) => ({
   en: text?.en ?? '',
   fr: text?.fr ?? '',
 })
 
-/** The two inputs back into catalog text, left out when both are blank; a blank French reads as English. */
+/** The two inputs back into catalog text, left out when both are blank. */
 export function fromInputs(inputs: { en: string; fr: string }): LocalizedText | undefined {
   const en = inputs.en.trim()
   const fr = inputs.fr.trim()
