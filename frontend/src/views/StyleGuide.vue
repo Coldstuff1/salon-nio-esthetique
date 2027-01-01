@@ -10,7 +10,7 @@ import PriceList from '@/components/brand/PriceList.vue'
 import PriceRow from '@/components/brand/PriceRow.vue'
 import PriceSection from '@/components/brand/PriceSection.vue'
 import ScriptTitle from '@/components/brand/ScriptTitle.vue'
-import SocialHandle from '@/components/brand/SocialHandle.vue'
+import InstagramLink from '@/components/brand/InstagramLink.vue'
 import PageSection from '@/components/layout/PageSection.vue'
 import BaseAlert from '@/components/ui/BaseAlert.vue'
 import BaseBadge from '@/components/ui/BaseBadge.vue'
@@ -65,7 +65,7 @@ const loading = ref(false)
       <div class="flex flex-col items-center gap-10 text-center">
         <BrandLogo class="w-48" />
         <ScriptTitle as="h1" title="Eyebrows" script="treatment" />
-        <SocialHandle />
+        <InstagramLink />
       </div>
     </PageSection>
 
