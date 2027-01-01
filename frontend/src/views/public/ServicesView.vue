@@ -82,8 +82,11 @@ const addOnTo = (parentIds: readonly string[]) =>
                       }}
                     </span>
                   </div>
+                  <p v-if="!service.availableEmployeeIds.length" class="label-caps text-ink-muted">
+                    {{ t('products.outOfStock') }}
+                  </p>
                   <BaseButton
-                    v-if="!service.parentIds.length"
+                    v-else-if="!service.parentIds.length"
                     :to="{
                       name: 'booking',
                       query: { services: service.serviceTypeId },

@@ -76,7 +76,8 @@ public class PublicController {
 
     /**
      * Each active service with its price and duration range across the active employees offering it, and who
-     * they are. Ranges are null when nobody offers the service yet.
+     * they are. Ranges are null when nobody offers the service yet. Employees who are out of stock still count, except
+     * among those it's available from.
      */
     @GetMapping("/services")
     public List<ServiceSummary> services() {
@@ -233,23 +234,30 @@ public class PublicController {
 
     }
 
+    /** @param outOfStock listed, but can't be booked for now */
     public record ServiceView(UUID serviceTypeId, LocalizedText name, @Nullable LocalizedText description,
                               @Nullable LocalizedText category,
                               int priceCents, int durationMinutes, @Nullable Integer displayOrder,
-                              List<UUID> parentIds) {
+                              List<UUID> parentIds, boolean outOfStock) {
 
         static ServiceView of(ServiceType type, ServiceOffering offering) {
             return new ServiceView(type.getId(), type.getName(), type.getDescription(), type.getCategory(),
-                    offering.priceCents(), offering.durationMinutes(), offering.displayOrder(), type.parentIds());
+                    offering.priceCents(), offering.durationMinutes(), offering.displayOrder(), type.parentIds(),
+                    offering.outOfStock());
         }
 
     }
 
+    /**
+     * @param employeeIds          everyone offering the service
+     * @param availableEmployeeIds those of them it can be booked with, i.e. who aren't out of stock
+     */
     public record ServiceSummary(UUID serviceTypeId, LocalizedText name, @Nullable LocalizedText description,
                                  @Nullable LocalizedText category,
                                  @Nullable Integer minPriceCents, @Nullable Integer maxPriceCents,
                                  @Nullable Integer minDurationMinutes, @Nullable Integer maxDurationMinutes,
-                                 List<UUID> employeeIds, List<UUID> parentIds) {
+                                 List<UUID> employeeIds, List<UUID> availableEmployeeIds,
+                                 List<UUID> parentIds) {
 
         static ServiceSummary of(ServiceType type, Map<UUID, ServiceOffering> offeringsByEmployee) {
             boolean offered = !offeringsByEmployee.isEmpty();
@@ -260,7 +268,12 @@ public class PublicController {
             return new ServiceSummary(type.getId(), type.getName(), type.getDescription(), type.getCategory(),
                     offered ? prices.getMin() : null, offered ? prices.getMax() : null,
                     offered ? durations.getMin() : null, offered ? durations.getMax() : null,
-                    List.copyOf(offeringsByEmployee.keySet()), type.parentIds());
+                    List.copyOf(offeringsByEmployee.keySet()),
+                    offeringsByEmployee.entrySet().stream()
+                            .filter(e -> !e.getValue().outOfStock())
+                            .map(Map.Entry::getKey)
+                            .toList(),
+                    type.parentIds());
         }
 
     }

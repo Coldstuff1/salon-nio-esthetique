@@ -9,7 +9,8 @@ import { formatDuration, formatPrice } from '@/utils/format'
 
 /**
  * Step 2: the employee's treatments (one or more, done back to back) and products to pick up on site. Add-ons
- * (sub-treatments) only appear, under their parent, once a treatment they go with is checked.
+ * (sub-treatments) only appear, under their parent, once a treatment they go with is checked. Treatments out of
+ * stock are listed greyed out.
  */
 const props = defineProps<{
   offerings: Schemas['EmployeeOfferings']
@@ -63,18 +64,20 @@ function setQuantity(productId: string, value: number) {
           class="flex items-start justify-between gap-4 border bg-surface px-4 py-3.5 transition-colors"
           :class="[
             serviceIds.includes(item.serviceTypeId) ? 'border-accent' : 'border-line-soft',
-            { 'ml-7': item !== service },
+            { 'ml-7': item !== service, 'text-ink-muted': item.outOfStock },
           ]"
         >
           <div class="flex flex-col gap-1">
             <BaseCheckbox
               :label="localize(item.name)!"
               :model-value="serviceIds.includes(item.serviceTypeId)"
+              :disabled="item.outOfStock"
               @update:model-value="toggleService(item.serviceTypeId, !!$event)"
             />
             <p v-if="item.description" class="pl-7 text-sm text-ink-muted">
               {{ localize(item.description) }}
             </p>
+            <p v-if="item.outOfStock" class="label-caps pl-7">{{ t('products.outOfStock') }}</p>
           </div>
           <div class="shrink-0 text-right">
             <p class="font-medium tabular-nums">

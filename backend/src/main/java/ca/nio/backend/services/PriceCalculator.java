@@ -55,6 +55,10 @@ public class PriceCalculator {
                     .filter(ServiceType::isActive)
                     .orElseThrow(() -> new InvalidRequestException(ErrorCode.SERVICE_UNAVAILABLE,
                             "Service " + serviceId + " is not available"));
+            if (offering.outOfStock()) {
+                throw new ConflictException(ErrorCode.SERVICE_OUT_OF_STOCK, type.getName().en() + " is out of stock",
+                        Map.of("service", type.getName().en()));
+            }
             types.add(type);
             serviceLines.add(new BookingServiceLine(serviceId, type.getName(), offering.priceCents(),
                     offering.durationMinutes()));

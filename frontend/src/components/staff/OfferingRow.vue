@@ -9,7 +9,8 @@ import BaseInput from '@/components/ui/BaseInput.vue'
 /**
  * One catalog item the employee may offer, with their own price and one more number: a treatment's duration or
  * a product's stock. Products also take what a unit cost them (`costLabel`), treatments an optional position in
- * the employee's list (`orderLabel`) and an optional cap on bookings per day (`limitLabel`). Saved on its own.
+ * the employee's list (`orderLabel`) and an optional cap on bookings per day (`limitLabel`) and an out-of-stock switch
+ * (`outOfStockLabel`). Saved on its own.
  */
 const props = defineProps<{
   name: string
@@ -22,6 +23,7 @@ const props = defineProps<{
   costLabel?: string
   orderLabel?: string
   limitLabel?: string
+  outOfStockLabel?: string
   priceError?: string
   costError?: string
   amountError?: string
@@ -37,6 +39,7 @@ const cost = defineModel<string>('cost', { default: '' })
 const amount = defineModel<string>('amount', { required: true })
 const order = defineModel<string>('order', { default: '' })
 const limit = defineModel<string>('limit', { default: '' })
+const outOfStock = defineModel<boolean>('outOfStock', { default: false })
 defineEmits<{ save: [] }>()
 
 const { t } = useI18n()
@@ -62,6 +65,9 @@ const layout = computed(
       <BaseCheckbox v-model="offered" :label="name" />
       <p v-if="description" class="pl-7 text-sm text-ink-muted">{{ description }}</p>
       <p v-if="note" class="pl-7 text-sm text-accent">{{ note }}</p>
+      <div v-if="outOfStockLabel" class="pt-1 pl-7 text-sm">
+        <BaseCheckbox v-model="outOfStock" :label="outOfStockLabel" :disabled="!offered" />
+      </div>
     </div>
     <BaseInput
       v-model="price"

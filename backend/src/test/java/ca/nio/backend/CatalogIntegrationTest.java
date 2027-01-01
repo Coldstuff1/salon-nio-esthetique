@@ -75,6 +75,28 @@ class CatalogIntegrationTest {
     }
 
     @Test
+    void keepsAServiceListedWhenAnEmployeeIsOutOfStock() throws Exception {
+        ServiceType waxing = serviceTypes.save(new ServiceType(text("Waxing " + UUID.randomUUID()), null, text("wax")));
+        UUID soldOut = UUID.randomUUID();
+        UUID stocked = UUID.randomUUID();
+        offer(stocked, waxing, 4000, 45);
+        offer(soldOut, waxing, 1500, 20);
+        send(put("/api/staff/me/service-offerings/" + waxing.getId()), keycloakJwt(soldOut, "employee"),
+                Map.of("priceCents", 1500, "durationMinutes", 20, "outOfStock", true))
+                .andExpect(status().isOk());
+
+        String path = "$[?(@.serviceTypeId == '" + waxing.getId() + "')]";
+        mockMvc.perform(get("/api/public/services"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath(path + ".minPriceCents").value(1500))
+                .andExpect(jsonPath(path + ".employeeIds.length()").value(2))
+                .andExpect(jsonPath(path + ".availableEmployeeIds.length()").value(1))
+                .andExpect(jsonPath(path + ".availableEmployeeIds[0]").value(stocked.toString()));
+        mockMvc.perform(get("/api/public/employees/" + stocked + "/offerings"))
+                .andExpect(jsonPath("$.services[0].outOfStock").value(false));
+    }
+
+    @Test
     void summarisesProductPricesAndKeepsEachEmployeesCostForAdmins() throws Exception {
         Product serum = products.save(new Product(text("Serum " + UUID.randomUUID()), null, "SE-" + UUID.randomUUID()));
         UUID soldOut = UUID.randomUUID();

@@ -66,7 +66,7 @@ function chooseServices(ids: string[]) {
 // after a reload, keep only what's still offered and in stock
 watch(offerings, (current) => {
   if (!current) return
-  const offered = new Set(current.services.map((s) => s.serviceTypeId))
+  const offered = new Set(current.services.filter((s) => !s.outOfStock).map((s) => s.serviceTypeId))
   const kept = withoutOrphans(
     serviceIds.value.filter((id) => offered.has(id)),
     current.services,
@@ -149,7 +149,7 @@ async function confirm() {
     const fields = problemFields(problem)
     if (code === 'customer-exists') {
       picker.value?.find(email) // offers the one on file
-    } else if (code === 'out-of-stock') {
+    } else if (code === 'out-of-stock' || code === 'service-out-of-stock') {
       await reload()
     } else if (fields.some((f) => f.startsWith('newCustomer.'))) {
       customerErrors.value = {

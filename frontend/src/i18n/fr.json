@@ -302,6 +302,7 @@
       "invalid-quantity": "La quantité doit être d'au moins 1.",
       "service-not-offered": "Cette esthéticienne n'offre pas ce soin.",
       "service-unavailable": "Ce soin n'est plus offert.",
+      "service-out-of-stock": "« {service} » est en rupture de stock pour le moment. Choisissez un autre soin.",
       "product-not-offered": "Cette esthéticienne ne vend pas ce produit.",
       "product-unavailable": "Ce produit n'est plus offert.",
       "out-of-stock": "Il ne reste plus assez de « {product} » en stock. Ajustez votre sélection.",
@@ -511,7 +512,7 @@
       "clashes": "Aucun rendez-vous déjà pris pendant ce congé. | 1 rendez-vous déjà pris tombe pendant ce congé ; il n'est pas annulé automatiquement : | {n} rendez-vous déjà pris tombent pendant ce congé ; ils ne sont pas annulés automatiquement :"
     },
     "offerings": {
-      "servicesIntro": "Cochez les soins que vous offrez et fixez votre prix et la durée à réserver. Les changements s'appliquent aux nouvelles réservations seulement. Donnez un numéro à un soin pour l'afficher en premier (1 d'abord); les autres suivent en ordre alphabétique. Fixez un maximum par jour pour ne plus accepter de réservations d'un soin une fois ce nombre atteint dans une journée; laissez vide pour aucune limite.",
+      "servicesIntro": "Cochez les soins que vous offrez et fixez votre prix et la durée à réserver. Les changements s'appliquent aux nouvelles réservations seulement. Donnez un numéro à un soin pour l'afficher en premier (1 d'abord); les autres suivent en ordre alphabétique. Fixez un maximum par jour pour ne plus accepter de réservations d'un soin une fois ce nombre atteint dans une journée; laissez vide pour aucune limite. Indiquez qu'un soin est en rupture de stock pour le garder dans votre liste de prix sans qu'on puisse le réserver.",
       "productsIntro": "Cochez les produits que vous vendez, avec votre prix, ce qu'une unité vous a coûté et la quantité en main. Le coût n'est jamais montré aux clients. Le stock baisse quand un rendez-vous en réserve et remonte s'il est annulé.",
       "price": "Prix ($)",
       "duration": "Durée (min)",
