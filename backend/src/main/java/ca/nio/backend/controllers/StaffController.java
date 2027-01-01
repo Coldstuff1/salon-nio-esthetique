@@ -149,7 +149,7 @@ public class StaffController {
         UUID id = currentUser.employee(jwt).getId();
         return profile(staffService.putServiceOffering(id, new ServiceOffering(serviceTypeId,
                 request.priceCents(), request.durationMinutes(), request.active() == null || request.active(),
-                request.displayOrder(), request.dailyLimit())));
+                request.displayOrder(), request.dailyLimit(), Boolean.TRUE.equals(request.outOfStock()))));
     }
 
     @PutMapping("/product-offerings/{productId}")
@@ -264,12 +264,14 @@ public class StaffController {
     /**
      * @param displayOrder where the treatment sits in the employee's list, 1 first; null lists it alphabetically
      * @param dailyLimit   the most bookings of the treatment the employee takes per day; null for no limit
+     * @param outOfStock   whether to keep the treatment listed but refuse new bookings of it; null for false
      */
     public record ServiceOfferingRequest(@Min(0) @Max(1_000_000) int priceCents,
                                          @Min(5) @Max(600) int durationMinutes,
                                          @Nullable Boolean active,
                                          @Min(1) @Max(999) @Nullable Integer displayOrder,
-                                         @Min(1) @Max(99) @Nullable Integer dailyLimit) {
+                                         @Min(1) @Max(99) @Nullable Integer dailyLimit,
+                                         @Nullable Boolean outOfStock) {
     }
 
     public record ProductOfferingRequest(@Min(0) @Max(1_000_000) int priceCents,

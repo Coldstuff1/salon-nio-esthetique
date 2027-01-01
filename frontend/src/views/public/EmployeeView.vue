@@ -40,10 +40,18 @@ const categories = computed(() =>
 )
 const products = computed(() => byName(data.value?.products ?? [], localize))
 
-function serviceNote(service: { durationMinutes: number; description?: LocalizedText | null }) {
-  const duration = formatDuration(service.durationMinutes, locale.value)
-  const description = localize(service.description)
-  return description ? `${duration} · ${description}` : duration
+function serviceNote(service: {
+  durationMinutes: number
+  description?: LocalizedText | null
+  outOfStock: boolean
+}) {
+  return [
+    service.outOfStock ? t('products.outOfStock') : null,
+    formatDuration(service.durationMinutes, locale.value),
+    localize(service.description),
+  ]
+    .filter(Boolean)
+    .join(' · ')
 }
 </script>
 

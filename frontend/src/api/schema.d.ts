@@ -918,6 +918,7 @@ export interface components {
             displayOrder?: number | null;
             /** Format: int32 */
             dailyLimit?: number | null;
+            outOfStock: boolean;
         };
         StaffProfile: {
             /** Format: uuid */
@@ -961,6 +962,7 @@ export interface components {
             displayOrder?: number | null;
             /** Format: int32 */
             dailyLimit?: number | null;
+            outOfStock?: boolean | null;
         };
         ProductOfferingRequest: {
             /** Format: int32 */
@@ -1336,6 +1338,7 @@ export interface components {
             /** Format: int32 */
             maxDurationMinutes?: number | null;
             employeeIds: string[];
+            availableEmployeeIds: string[];
             parentIds: string[];
         };
         PushKey: {
@@ -1398,6 +1401,7 @@ export interface components {
             /** Format: int32 */
             displayOrder?: number | null;
             parentIds: string[];
+            outOfStock: boolean;
         };
         Me: {
             username: string;

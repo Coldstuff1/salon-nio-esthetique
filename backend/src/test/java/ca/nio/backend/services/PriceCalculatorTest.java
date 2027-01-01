@@ -37,8 +37,8 @@ class PriceCalculatorTest {
         when(serviceTypes.findById(facial.getId())).thenReturn(Optional.of(facial));
         when(serviceTypes.findById(manicure.getId())).thenReturn(Optional.of(manicure));
         when(products.findById(cream.getId())).thenReturn(Optional.of(cream));
-        employee.putServiceOffering(new ServiceOffering(facial.getId(), 8000, 60, true, null, null));
-        employee.putServiceOffering(new ServiceOffering(manicure.getId(), 4500, 30, true, null, null));
+        employee.putServiceOffering(new ServiceOffering(facial.getId(), 8000, 60, true, null, null, false));
+        employee.putServiceOffering(new ServiceOffering(manicure.getId(), 4500, 30, true, null, null, false));
         employee.putProductOffering(new ProductOffering(cream.getId(), 2500, 1500, 3, true));
     }
 
@@ -58,10 +58,20 @@ class PriceCalculatorTest {
 
     @Test
     void rejectsInactiveOffering() {
-        employee.putServiceOffering(new ServiceOffering(manicure.getId(), 4500, 30, false, null, null));
+        employee.putServiceOffering(new ServiceOffering(manicure.getId(), 4500, 30, false, null, null, false));
 
         assertThatThrownBy(() -> calculator.quote(employee, List.of(manicure.getId()), List.of()))
                 .isInstanceOf(InvalidRequestException.class);
+    }
+
+    @Test
+    void rejectsServiceOutOfStock() {
+        employee.putServiceOffering(new ServiceOffering(manicure.getId(), 4500, 30, true, null, null, true));
+
+        assertThatThrownBy(() -> calculator.quote(employee, List.of(facial.getId(), manicure.getId()), List.of()))
+                .isInstanceOfSatisfying(ConflictException.class,
+                        e -> assertThat(e.code()).isEqualTo(ErrorCode.SERVICE_OUT_OF_STOCK));
+        assertThat(calculator.quote(employee, List.of(facial.getId()), List.of()).subtotalCents()).isEqualTo(8000);
     }
 
     @Test
@@ -89,7 +99,7 @@ class PriceCalculatorTest {
         ServiceType led = new ServiceType(text("LED add-on"), null, null);
         led.replaceParents(List.of(facial.getId(), peel.getId()));
         when(serviceTypes.findById(led.getId())).thenReturn(Optional.of(led));
-        employee.putServiceOffering(new ServiceOffering(led.getId(), 1500, 15, true, null, null));
+        employee.putServiceOffering(new ServiceOffering(led.getId(), 1500, 15, true, null, null, false));
 
         assertThatThrownBy(() -> calculator.quote(employee, List.of(led.getId()), List.of()))
                 .isInstanceOfSatisfying(InvalidRequestException.class,

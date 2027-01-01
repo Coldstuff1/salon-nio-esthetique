@@ -413,6 +413,48 @@ class BookingFlowIntegrationTest {
     }
 
     @Test
+    void refusesATreatmentOutOfStockUntilItsBack() throws Exception {
+        String existing = bookingId(book(at(9, 0), 0));
+        send(put("/api/staff/me/service-offerings/" + facial.getId()), employee(),
+                Map.of("priceCents", 8000, "durationMinutes", 60, "outOfStock", true))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.serviceOfferings[0].outOfStock").value(true));
+
+        // still listed at its price
+        mockMvc.perform(get("/api/public/employees/" + employeeId + "/offerings"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.services[0].priceCents").value(8000))
+                .andExpect(jsonPath("$.services[0].outOfStock").value(true));
+
+        send(post("/api/public/quote"), null, Map.of("employeeId", employeeId, "serviceIds", List.of(facial.getId())))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("service-out-of-stock"))
+                .andExpect(jsonPath("$.params.service").value("Facial"));
+        mockMvc.perform(get("/api/public/employees/" + employeeId + "/slots")
+                        .param("date", monday.toString()).param("serviceIds", facial.getId().toString()))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("service-out-of-stock"));
+        book(at(10, 0), 0)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("service-out-of-stock"));
+        staffBook(Map.of("customerId", customerId), at(10, 0), 0)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("service-out-of-stock"));
+
+        // the earlier booking stays
+        mockMvc.perform(get("/api/bookings/mine").with(customer()))
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].id").value(existing))
+                .andExpect(jsonPath("$[0].status").value("RESERVED"));
+
+        send(put("/api/staff/me/service-offerings/" + facial.getId()), employee(),
+                Map.of("priceCents", 8000, "durationMinutes", 60))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.serviceOfferings[0].outOfStock").value(false));
+        book(at(10, 0), 0).andExpect(status().isCreated());
+    }
+
+    @Test
     void validatesTheDailyLimit() throws Exception {
         send(put("/api/staff/me/service-offerings/" + facial.getId()), employee(),
                 Map.of("priceCents", 8000, "durationMinutes", 60, "dailyLimit", 0))

@@ -32,14 +32,14 @@ const { authenticated, hasRole, login } = useAuth()
 const draft = useBookingDraft()
 const { employeeId, serviceIds, products, day, startsAt, step } = draft
 
-// step 1: everyone, narrowed to who offers all the treatments a link pre-selected (/book?services=…)
+// step 1: everyone, narrowed to who can take all the treatments a link pre-selected (/book?services=…)
 const employees = useRequest(() => api.GET('/api/public/employees'))
 const services = useRequest(() => api.GET('/api/public/services'))
 const eligibleEmployees = computed(() => {
   const all = employees.data.value ?? []
   if (!serviceIds.value.length || !services.data.value) return all
   const offering = serviceIds.value.map(
-    (id) => new Set(services.data.value!.find((s) => s.serviceTypeId === id)?.employeeIds ?? []),
+    (id) => new Set(services.data.value!.find((s) => s.serviceTypeId === id)?.availableEmployeeIds ?? []),
   )
   const narrowed = all.filter((e) => offering.every((ids) => ids.has(e.id)))
   // a stale link shouldn't leave nobody to pick
@@ -74,10 +74,9 @@ async function loadOfferings() {
 }
 watch(employeeId, loadOfferings, { immediate: true })
 
-// keep only what this employee offers, in the quantities they have
-watch(offerings, (current) => {
-  if (!current) return
-  const offered = new Set(current.services.map((s) => s.serviceTypeId))
+/** The part of the selection this employee offers and has in stock. */
+function keepAvailable(current: Schemas['EmployeeOfferings']) {
+  const offered = new Set(current.services.filter((s) => !s.outOfStock).map((s) => s.serviceTypeId))
   // add-ons go too when none of the treatments they come with is left (e.g. a link to an add-on alone)
   const keptServices = withoutOrphans(
     serviceIds.value.filter((id) => offered.has(id)),
@@ -89,11 +88,16 @@ watch(offerings, (current) => {
       quantity: Math.min(p.quantity, current.products.find((o) => o.productId === p.productId)?.inStock ?? 0),
     }))
     .filter((p) => p.quantity > 0)
+  return { services: keptServices, products: keptProducts }
+}
+watch(offerings, (current) => {
+  if (!current) return
+  const kept = keepAvailable(current)
   if (
-    keptServices.length !== serviceIds.value.length ||
-    JSON.stringify(keptProducts) !== JSON.stringify(products.value)
+    kept.services.length !== serviceIds.value.length ||
+    JSON.stringify(kept.products) !== JSON.stringify(products.value)
   ) {
-    void draft.update({ services: keptServices, products: keptProducts })
+    void draft.update(kept)
   }
 })
 
@@ -197,11 +201,13 @@ async function confirm() {
       notes.value = ''
       await router.push({ name: 'my-booking', params: { bookingId: data.id }, query: { confirmed: '1' } })
     } else if (response.status === 409 || response.status === 400) {
-      // the time was taken meanwhile or is now past, or a product sold out: go back to what needs choosing
-      const soldOut = problemCode(error) === 'out-of-stock'
+      // the time was taken meanwhile or is now past, or something sold out: go back to what needs choosing
+      const soldOut = ['out-of-stock', 'service-out-of-stock'].includes(problemCode(error) ?? '')
       // the employee may have shortened how far ahead they take bookings
       if (soldOut || problemCode(error) === 'too-far-ahead') await loadOfferings()
-      await draft.goTo(soldOut ? 'services' : 'time', { time: undefined })
+      // this navigation replaces the one the reloaded offerings started, so it has to drop what sold out too
+      const kept = soldOut && offerings.value ? keepAvailable(offerings.value) : {}
+      await draft.goTo(soldOut ? 'services' : 'time', { ...kept, time: undefined })
       notice.value = problemMessage(error, response)
     } else {
       submitError.value = problemMessage(error, response)

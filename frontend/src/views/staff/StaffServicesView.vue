@@ -56,6 +56,7 @@ const offerings = useOfferingRows({
           active: o.active,
           displayOrder: o.displayOrder,
           dailyLimit: o.dailyLimit,
+          outOfStock: o.outOfStock,
         },
       ]),
     ),
@@ -73,6 +74,7 @@ const offerings = useOfferingRows({
         active: o.active,
         displayOrder: o.displayOrder ?? null,
         dailyLimit: o.dailyLimit ?? null,
+        outOfStock: o.outOfStock ?? false,
       },
     }),
 })
@@ -100,6 +102,7 @@ const offerings = useOfferingRows({
               v-model:amount="offerings.row(service.id).amount"
               v-model:order="offerings.row(service.id).order"
               v-model:limit="offerings.row(service.id).limit"
+              v-model:out-of-stock="offerings.row(service.id).outOfStock"
               :name="localize(service.name)!"
               :description="localize(service.description)"
               :note="addOnNote(service.parentIds)"
@@ -108,6 +111,7 @@ const offerings = useOfferingRows({
               :amount-step="5"
               :order-label="t('staff.offerings.order')"
               :limit-label="t('staff.offerings.limit')"
+              :out-of-stock-label="t('products.outOfStock')"
               :price-error="offerings.priceError(service.id)"
               :amount-error="offerings.amountError(service.id)"
               :order-error="offerings.orderError(service.id)"

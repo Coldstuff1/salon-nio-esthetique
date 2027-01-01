@@ -4621,9 +4621,12 @@
           "dailyLimit" : {
             "type" : [ "integer", "null" ],
             "format" : "int32"
+          },
+          "outOfStock" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "active", "durationMinutes", "priceCents", "serviceTypeId" ]
+        "required" : [ "active", "durationMinutes", "outOfStock", "priceCents", "serviceTypeId" ]
       },
       "StaffProfile" : {
         "type" : "object",
@@ -4746,6 +4749,9 @@
             "format" : "int32",
             "maximum" : 99,
             "minimum" : 1
+          },
+          "outOfStock" : {
+            "type" : [ "boolean", "null" ]
           }
         },
         "required" : [ "durationMinutes", "priceCents" ]
@@ -5871,6 +5877,13 @@
               "format" : "uuid"
             }
           },
+          "availableEmployeeIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
           "parentIds" : {
             "type" : "array",
             "items" : {
@@ -5879,7 +5892,7 @@
             }
           }
         },
-        "required" : [ "employeeIds", "name", "parentIds", "serviceTypeId" ]
+        "required" : [ "availableEmployeeIds", "employeeIds", "name", "parentIds", "serviceTypeId" ]
       },
       "PushKey" : {
         "type" : "object",
@@ -6046,9 +6059,12 @@
               "type" : "string",
               "format" : "uuid"
             }
+          },
+          "outOfStock" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "durationMinutes", "name", "parentIds", "priceCents", "serviceTypeId" ]
+        "required" : [ "durationMinutes", "name", "outOfStock", "parentIds", "priceCents", "serviceTypeId" ]
       },
       "Me" : {
         "type" : "object",

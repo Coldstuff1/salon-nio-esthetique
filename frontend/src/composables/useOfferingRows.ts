@@ -10,7 +10,7 @@ type StaffProfile = Schemas['StaffProfile']
 /**
  * An offering as the editor sees it: a price, one more whole number (duration or stock), for products what a unit
  * cost the employee, and for treatments where it sits in their list (null: alphabetically, after numbered ones)
- * and how many can be booked per day (null: no limit).
+ * how many can be booked per day (null: no limit) and whether it's out of stock.
  */
 export interface Offering {
   priceCents: number
@@ -19,6 +19,7 @@ export interface Offering {
   active: boolean
   displayOrder?: number | null
   dailyLimit?: number | null
+  outOfStock?: boolean
 }
 
 /** The highest list position a treatment can be given. */
@@ -35,6 +36,8 @@ interface Row {
   order: string
   /** bookings allowed per day; blank for no limit */
   limit: string
+  /** listed but not bookable */
+  outOfStock: boolean
   /** what was last saved, to know if the row changed */
   saved: string
   saving: boolean
@@ -69,8 +72,10 @@ export function useOfferingRows(options: {
   const { t } = useI18n()
   const { locale } = useLocale()
   const rows = reactive<Record<string, Row>>({})
-  const snapshot = (row: Pick<Row, 'offered' | 'price' | 'cost' | 'amount' | 'order' | 'limit'>) =>
-    `${row.offered}|${row.price}|${row.cost}|${row.amount}|${row.order}|${row.limit}`
+  const snapshot = (
+    row: Pick<Row, 'offered' | 'price' | 'cost' | 'amount' | 'order' | 'limit' | 'outOfStock'>,
+  ) =>
+    `${row.offered}|${row.price}|${row.cost}|${row.amount}|${row.order}|${row.limit}|${row.outOfStock}`
 
   /** Takes the server's values, leaving rows with unsaved changes alone unless `only` names one. */
   function reset(profile: StaffProfile, only?: string) {
@@ -84,6 +89,7 @@ export function useOfferingRows(options: {
         amount: String(offering.amount),
         order: offering.displayOrder == null ? '' : String(offering.displayOrder),
         limit: offering.dailyLimit == null ? '' : String(offering.dailyLimit),
+        outOfStock: offering.outOfStock ?? false,
       }
       rows[id] = { ...values, saved: snapshot(values), saving: false }
     }
@@ -102,6 +108,7 @@ export function useOfferingRows(options: {
           amount: String(options.defaultAmount),
           order: '',
           limit: '',
+          outOfStock: false,
         }
         rows[id] = { ...values, saved: snapshot(values), saving: false }
       }
@@ -159,6 +166,7 @@ export function useOfferingRows(options: {
         active: current.offered,
         displayOrder: optionalNumber(options.withOrder, current.order),
         dailyLimit: optionalNumber(options.withLimit, current.limit),
+        outOfStock: current.outOfStock,
       })
       if (data) {
         reset(data, id)
