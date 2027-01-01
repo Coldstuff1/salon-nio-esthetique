@@ -4490,6 +4490,36 @@
           }
         }
       },
+      "BioRequest" : {
+        "type" : "object",
+        "properties" : {
+          "en" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "fr" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 2000,
+            "minLength" : 0
+          }
+        }
+      },
+      "LocationDetailsRequest" : {
+        "type" : "object",
+        "properties" : {
+          "en" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 1000,
+            "minLength" : 0
+          },
+          "fr" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 1000,
+            "minLength" : 0
+          }
+        }
+      },
       "ProfileRequest" : {
         "type" : "object",
         "properties" : {
@@ -4499,9 +4529,7 @@
             "minLength" : 0
           },
           "bio" : {
-            "type" : [ "string", "null" ],
-            "maxLength" : 2000,
-            "minLength" : 0
+            "$ref" : "#/components/schemas/BioRequest"
           },
           "location" : {
             "type" : [ "string", "null" ],
@@ -4509,9 +4537,7 @@
             "minLength" : 0
           },
           "locationDetails" : {
-            "type" : [ "string", "null" ],
-            "maxLength" : 1000,
-            "minLength" : 0
+            "$ref" : "#/components/schemas/LocationDetailsRequest"
           }
         },
         "required" : [ "displayName" ]
@@ -4533,6 +4559,17 @@
           }
         },
         "required" : [ "dayOfWeek", "endTime", "startTime" ]
+      },
+      "BilingualText" : {
+        "type" : "object",
+        "properties" : {
+          "en" : {
+            "type" : [ "string", "null" ]
+          },
+          "fr" : {
+            "type" : [ "string", "null" ]
+          }
+        }
       },
       "ProductOffering" : {
         "type" : "object",
@@ -4599,13 +4636,13 @@
             "type" : "string"
           },
           "bio" : {
-            "type" : [ "string", "null" ]
+            "$ref" : "#/components/schemas/BilingualText"
           },
           "location" : {
             "type" : [ "string", "null" ]
           },
           "locationDetails" : {
-            "type" : [ "string", "null" ]
+            "$ref" : "#/components/schemas/BilingualText"
           },
           "photoUrl" : {
             "type" : [ "string", "null" ],
@@ -5221,9 +5258,7 @@
             "minLength" : 0
           },
           "bio" : {
-            "type" : [ "string", "null" ],
-            "maxLength" : 2000,
-            "minLength" : 0
+            "$ref" : "#/components/schemas/BioRequest"
           },
           "active" : {
             "type" : [ "boolean", "null" ]
@@ -5242,7 +5277,7 @@
             "type" : "string"
           },
           "bio" : {
-            "type" : [ "string", "null" ]
+            "$ref" : "#/components/schemas/BilingualText"
           },
           "photoUrl" : {
             "type" : [ "string", "null" ],
@@ -5538,7 +5573,7 @@
             "type" : [ "string", "null" ]
           },
           "employeeLocationDetails" : {
-            "type" : [ "string", "null" ]
+            "$ref" : "#/components/schemas/BilingualText"
           },
           "startsAt" : {
             "type" : "string",
@@ -5792,9 +5827,7 @@
             "minLength" : 0
           },
           "bio" : {
-            "type" : [ "string", "null" ],
-            "maxLength" : 2000,
-            "minLength" : 0
+            "$ref" : "#/components/schemas/BioRequest"
           }
         },
         "required" : [ "displayName", "id" ]
@@ -5918,7 +5951,7 @@
             "type" : "string"
           },
           "bio" : {
-            "type" : [ "string", "null" ]
+            "$ref" : "#/components/schemas/BilingualText"
           },
           "location" : {
             "type" : [ "string", "null" ]

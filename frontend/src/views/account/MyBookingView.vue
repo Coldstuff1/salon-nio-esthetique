@@ -18,7 +18,7 @@ import { formatDate } from '@/utils/format'
 
 /** One appointment; also where the booking page lands (`?confirmed=1`). */
 const { t } = useI18n()
-const { locale } = useLocale()
+const { locale, localize } = useLocale()
 const route = useRoute()
 
 // there's no single-booking endpoint; a client's own list is short
@@ -48,7 +48,7 @@ const dialogOpen = ref(false)
               class="flex flex-col gap-1 border-t border-line-soft pt-4 text-sm"
             >
               <p class="label-caps text-ink-muted">{{ t('myBookings.locationDetails') }}</p>
-              <p class="wrap-anywhere whitespace-pre-line">{{ booking.employeeLocationDetails }}</p>
+              <p class="wrap-anywhere whitespace-pre-line">{{ localize(booking.employeeLocationDetails) }}</p>
             </div>
             <div v-if="booking.notes" class="flex flex-col gap-1 border-t border-line-soft pt-4 text-sm">
               <p class="label-caps text-ink-muted">{{ t('booking.notes') }}</p>

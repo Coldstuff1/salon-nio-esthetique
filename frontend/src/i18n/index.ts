@@ -31,17 +31,21 @@ document.documentElement.lang = i18n.global.locale.value
 /** Catalog text from the backend: English always, French when an admin has entered it. */
 export type LocalizedText = Schemas['LocalizedText']
 
+/** Text an employee writes about themselves: English, French or both. */
+export type BilingualText = Schemas['BilingualText']
+
 /**
  * Current locale, a setter that persists it and keeps `<html lang>` in sync, and `localize` to pick the
- * current locale's side of catalog text (French falls back to English; absent text stays `null`).
+ * current locale's side of a text (a missing side falls back to the other; absent text stays `null`).
  */
 export function useLocale() {
   const { locale } = useI18n()
   return {
     locale: computed(() => locale.value as Locale),
-    localize(text?: LocalizedText | null): string | null {
+    localize(text?: LocalizedText | BilingualText | null): string | null {
       if (!text) return null
-      return (locale.value === 'fr' && text.fr?.trim()) || text.en
+      const [own, other] = locale.value === 'fr' ? [text.fr, text.en] : [text.en, text.fr]
+      return own?.trim() || other?.trim() || null
     },
     setLocale(value: Locale) {
       locale.value = value

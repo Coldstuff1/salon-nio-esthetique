@@ -3,11 +3,13 @@ import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import type { Schemas } from '@/api/http'
 import EmployeePortrait from '@/components/brand/EmployeePortrait.vue'
+import { useLocale } from '@/i18n'
 
 /** A team member on the team page and home teaser; the whole card opens their profile. */
 defineProps<{ employee: Schemas['EmployeeSummary'] }>()
 
 const { t } = useI18n()
+const { localize } = useLocale()
 </script>
 
 <template>
@@ -25,7 +27,7 @@ const { t } = useI18n()
         {{ employee.displayName }}
       </h3>
       <p v-if="employee.bio" class="line-clamp-3 text-ink-muted">
-        {{ employee.bio }}
+        {{ localize(employee.bio) }}
       </p>
       <p v-if="employee.location" class="text-sm wrap-anywhere">{{ employee.location }}</p>
       <p class="label-caps text-accent">{{ t('team.viewProfile') }}</p>

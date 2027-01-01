@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import ca.nio.backend.model.BilingualText;
 import ca.nio.backend.model.Employee;
 import ca.nio.backend.model.LocalizedText;
 import ca.nio.backend.model.Product;
@@ -144,7 +145,7 @@ public class CatalogAdminController {
             throw new ConflictException(ErrorCode.EMPLOYEE_EXISTS, "Employee " + request.id() + " already exists");
         }
         Employee employee = new Employee(request.id(), request.displayName());
-        employee.setBio(request.bio());
+        employee.setBio(text(request.bio()));
         return adminEmployee(employees.save(employee));
     }
 
@@ -153,7 +154,7 @@ public class CatalogAdminController {
     public AdminEmployee updateEmployee(@PathVariable UUID id, @Valid @RequestBody EmployeeUpdateRequest request) {
         Employee employee = employee(id);
         employee.setDisplayName(request.displayName());
-        employee.setBio(request.bio());
+        employee.setBio(text(request.bio()));
         employee.setActive(request.active() == null || request.active());
         return adminEmployee(employees.save(employee));
     }
@@ -217,6 +218,23 @@ public class CatalogAdminController {
 
     private static @Nullable LocalizedText text(@Nullable LocalizedRequest request) {
         return request == null ? null : request.text();
+    }
+
+    static @Nullable BilingualText text(@Nullable BilingualRequest request) {
+        return request == null ? null : BilingualText.of(request.en(), request.fr());
+    }
+
+    /** Text about an employee, in either language or both; blank in both means none. */
+    interface BilingualRequest {
+
+        @Nullable String en();
+
+        @Nullable String fr();
+
+    }
+
+    public record BioRequest(@Size(max = 2000) @Nullable String en, @Size(max = 2000) @Nullable String fr)
+            implements BilingualRequest {
     }
 
     /** Catalog text as an admin enters it; English is required whenever the field is given at all. */
@@ -285,15 +303,15 @@ public class CatalogAdminController {
     }
 
     public record EmployeeRequest(@NotNull UUID id, @NotBlank @Size(max = 120) String displayName,
-                                  @Size(max = 2000) @Nullable String bio) {
+                                  @Nullable @Valid BioRequest bio) {
     }
 
     public record EmployeeUpdateRequest(@NotBlank @Size(max = 120) String displayName,
-                                        @Size(max = 2000) @Nullable String bio,
+                                        @Nullable @Valid BioRequest bio,
                                         @Nullable Boolean active) {
     }
 
-    public record AdminEmployee(UUID id, String displayName, @Nullable String bio, @Nullable URI photoUrl,
+    public record AdminEmployee(UUID id, String displayName, @Nullable BilingualText bio, @Nullable URI photoUrl,
                                 boolean active) {
 
         static AdminEmployee of(Employee employee, @Nullable URI photoUrl) {

@@ -143,13 +143,36 @@ class CatalogIntegrationTest {
         mockMvc.perform(get("/api/public/employees"))
                 .andExpect(jsonPath(path).isEmpty());
 
-        send(put("/api/admin/employees/" + id), admin, Map.of("displayName", "Nio B.", "bio", "Esthéticienne",
-                "active", true))
+        send(put("/api/admin/employees/" + id), admin, Map.of("displayName", "Nio B.", "bio",
+                Map.of("en", "Aesthetician", "fr", " Esthéticienne "), "active", true))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.displayName").value("Nio B."))
                 .andExpect(jsonPath("$.active").value(true));
         mockMvc.perform(get("/api/public/employees"))
-                .andExpect(jsonPath(path + ".bio").value("Esthéticienne"));
+                .andExpect(jsonPath(path + ".bio.en").value("Aesthetician"))
+                .andExpect(jsonPath(path + ".bio.fr").value("Esthéticienne"));
+    }
+
+    @Test
+    void employeesWriteTheirBioInEitherLanguage() throws Exception {
+        UUID id = UUID.randomUUID();
+        JwtRequestPostProcessor employee = keycloakJwt(id, "employee");
+        String path = "$[?(@.id == '" + id + "')].bio";
+
+        send(put("/api/staff/me"), employee, Map.of("displayName", "Julie", "bio", Map.of("en", " ", "fr", "Bonjour")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.bio.fr").value("Bonjour"))
+                .andExpect(jsonPath("$.bio.en").value((Object) null));
+        mockMvc.perform(get("/api/public/employees"))
+                .andExpect(jsonPath(path + ".fr").value("Bonjour"));
+
+        send(put("/api/staff/me"), employee, Map.of("displayName", "Julie", "bio", Map.of("fr", "x".repeat(2001))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields[0]").value("bio.fr"));
+
+        send(put("/api/staff/me"), employee, Map.of("displayName", "Julie", "bio", Map.of("en", "", "fr", " ")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.bio").value((Object) null));
     }
 
     @Test
@@ -185,19 +208,22 @@ class CatalogIntegrationTest {
         UUID id = UUID.randomUUID();
         JwtRequestPostProcessor employee = keycloakJwt(id, "employee");
 
-        send(put("/api/staff/me"), employee, Map.of("displayName", "Julie", "locationDetails", " Code 4321 \n"))
+        send(put("/api/staff/me"), employee, Map.of("displayName", "Julie", "locationDetails",
+                Map.of("en", " Code 4321 \n", "fr", "Le code 4321")))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.locationDetails").value("Code 4321"));
-        send(put("/api/staff/me"), employee, Map.of("displayName", "Julie", "locationDetails", "x".repeat(1001)))
+                .andExpect(jsonPath("$.locationDetails.en").value("Code 4321"))
+                .andExpect(jsonPath("$.locationDetails.fr").value("Le code 4321"));
+        send(put("/api/staff/me"), employee, Map.of("displayName", "Julie", "locationDetails",
+                Map.of("fr", "x".repeat(1001))))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.fields[0]").value("locationDetails"));
+                .andExpect(jsonPath("$.fields[0]").value("locationDetails.fr"));
         for (String path : List.of("/api/public/employees", "/api/public/employees/" + id + "/offerings")) {
             String body = mockMvc.perform(get(path)).andExpect(status().isOk())
                     .andReturn().getResponse().getContentAsString();
             assertThat(body).contains(id.toString()).doesNotContain("4321");
         }
 
-        send(put("/api/staff/me"), employee, Map.of("displayName", "Julie", "locationDetails", "  "))
+        send(put("/api/staff/me"), employee, Map.of("displayName", "Julie", "locationDetails", Map.of("en", "  ")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.locationDetails").value((Object) null));
     }

@@ -26,7 +26,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import ca.nio.backend.controllers.CatalogAdminController.BilingualRequest;
+import ca.nio.backend.controllers.CatalogAdminController.BioRequest;
 import ca.nio.backend.model.Availability;
+import ca.nio.backend.model.BilingualText;
 import ca.nio.backend.model.Customer;
 import ca.nio.backend.model.Employee;
 import ca.nio.backend.model.ProductOffering;
@@ -78,10 +81,9 @@ public class StaffController {
     public StaffProfile updateProfile(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody ProfileRequest request) {
         Employee employee = currentUser.employee(jwt);
         employee.setDisplayName(request.displayName());
-        employee.setBio(request.bio());
+        employee.setBio(CatalogAdminController.text(request.bio()));
         employee.setLocation(StringUtils.hasText(request.location()) ? request.location().strip() : null);
-        employee.setLocationDetails(StringUtils.hasText(request.locationDetails())
-                ? request.locationDetails().strip() : null);
+        employee.setLocationDetails(CatalogAdminController.text(request.locationDetails()));
         return profile(employees.save(employee));
     }
 
@@ -225,14 +227,18 @@ public class StaffController {
     public record PhotoRequest(@NotNull UUID mediaId) {
     }
 
+    public record LocationDetailsRequest(@Size(max = 1000) @Nullable String en, @Size(max = 1000) @Nullable String fr)
+            implements BilingualRequest {
+    }
+
     /**
      * @param location        where clients go for their appointment, shown publicly; null or blank for none
      * @param locationDetails directions and other information, shown only to clients who booked; null or blank for none
      */
     public record ProfileRequest(@NotBlank @Size(max = 120) String displayName,
-                                 @Size(max = 2000) @Nullable String bio,
+                                 @Nullable @Valid BioRequest bio,
                                  @Size(max = 255) @Nullable String location,
-                                 @Size(max = 1000) @Nullable String locationDetails) {
+                                 @Nullable @Valid LocationDetailsRequest locationDetails) {
     }
 
     public record AvailabilityRequest(@Min(1) @Max(7) int dayOfWeek, @NotNull LocalTime startTime,
@@ -278,8 +284,8 @@ public class StaffController {
      * @param bookingNoticeHours        how many hours before the start clients must book; 0 for no minimum
      * @param bookingCooldownMinutes    how many minutes clients must leave free after each booking; 0 for none
      */
-    public record StaffProfile(UUID id, String displayName, @Nullable String bio, @Nullable String location,
-                               @Nullable String locationDetails,
+    public record StaffProfile(UUID id, String displayName, @Nullable BilingualText bio, @Nullable String location,
+                               @Nullable BilingualText locationDetails,
                                @Nullable URI photoUrl,
                                boolean active,
                                @Nullable Integer bookingHorizonDays, long defaultBookingHorizonDays,

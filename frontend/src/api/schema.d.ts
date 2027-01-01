@@ -869,11 +869,19 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        BioRequest: {
+            en?: string | null;
+            fr?: string | null;
+        };
+        LocationDetailsRequest: {
+            en?: string | null;
+            fr?: string | null;
+        };
         ProfileRequest: {
             displayName: string;
-            bio?: string | null;
+            bio?: components["schemas"]["BioRequest"];
             location?: string | null;
-            locationDetails?: string | null;
+            locationDetails?: components["schemas"]["LocationDetailsRequest"];
         };
         Availability: {
             /** Format: int32 */
@@ -882,6 +890,10 @@ export interface components {
             startTime: string;
             /** Format: time-local */
             endTime: string;
+        };
+        BilingualText: {
+            en?: string | null;
+            fr?: string | null;
         };
         ProductOffering: {
             /** Format: uuid */
@@ -911,9 +923,9 @@ export interface components {
             /** Format: uuid */
             id: string;
             displayName: string;
-            bio?: string | null;
+            bio?: components["schemas"]["BilingualText"];
             location?: string | null;
-            locationDetails?: string | null;
+            locationDetails?: components["schemas"]["BilingualText"];
             /** Format: uri */
             photoUrl?: string | null;
             active: boolean;
@@ -1114,14 +1126,14 @@ export interface components {
         };
         EmployeeUpdateRequest: {
             displayName: string;
-            bio?: string | null;
+            bio?: components["schemas"]["BioRequest"];
             active?: boolean | null;
         };
         AdminEmployee: {
             /** Format: uuid */
             id: string;
             displayName: string;
-            bio?: string | null;
+            bio?: components["schemas"]["BilingualText"];
             /** Format: uri */
             photoUrl?: string | null;
             active: boolean;
@@ -1226,7 +1238,7 @@ export interface components {
             employeeId: string;
             employeeName: string;
             employeeLocation?: string | null;
-            employeeLocationDetails?: string | null;
+            employeeLocationDetails?: components["schemas"]["BilingualText"];
             /** Format: date-time */
             startsAt: string;
             /** Format: date-time */
@@ -1307,7 +1319,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             displayName: string;
-            bio?: string | null;
+            bio?: components["schemas"]["BioRequest"];
         };
         ServiceSummary: {
             /** Format: uuid */
@@ -1351,7 +1363,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             displayName: string;
-            bio?: string | null;
+            bio?: components["schemas"]["BilingualText"];
             location?: string | null;
             /** Format: uri */
             photoUrl?: string | null;

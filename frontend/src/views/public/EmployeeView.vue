@@ -62,7 +62,7 @@ function serviceNote(service: { durationMinutes: number; description?: Localized
             <p class="label-caps text-accent">{{ t('team.member') }}</p>
             <ScriptTitle as="h1" :title="data.employee.displayName" />
             <p v-if="data.employee.bio" class="max-w-md text-lg whitespace-pre-line text-ink-muted">
-              {{ data.employee.bio }}
+              {{ localize(data.employee.bio) }}
             </p>
             <div v-if="data.employee.location" class="flex max-w-md flex-col gap-1">
               <h2 class="label-caps text-ink-muted">{{ t('staff.profile.location') }}</h2>

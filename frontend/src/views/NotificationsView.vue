@@ -21,7 +21,7 @@ import { formatDate, formatDay, formatTime } from '@/utils/format'
 type Notification = Schemas['NotificationView']
 
 const { t } = useI18n()
-const { locale } = useLocale()
+const { locale, localize } = useLocale()
 const router = useRouter()
 
 const { data: notifications, loading, error, reload } = useRequest(() => api.GET('/api/me/notifications'))
@@ -42,9 +42,10 @@ function text(notification: Notification) {
       ? `notifications.types.${type}.body.${params.status}`
       : `notifications.types.${type}.body`
   const where = params.location ? ` ${t('notifications.location', { location: params.location })}` : ''
-  const details = params.locationDetails
-    ? `\n${t('notifications.locationDetails', { details: params.locationDetails })}`
-    : ''
+  // older notifications hold a single text, in whichever language it was written
+  const locationDetails =
+    localize({ en: params.locationDetailsEn, fr: params.locationDetailsFr }) ?? params.locationDetails
+  const details = locationDetails ? `\n${t('notifications.locationDetails', { details: locationDetails })}` : ''
   return { title: t(`notifications.types.${type}.title`), body: t(body, values) + where + details }
 }
 

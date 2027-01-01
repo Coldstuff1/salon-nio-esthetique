@@ -12,6 +12,7 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Component;
 
+import ca.nio.backend.model.BilingualText;
 import ca.nio.backend.model.Employee;
 import ca.nio.backend.model.Notification;
 import ca.nio.backend.model.NotificationType;
@@ -50,11 +51,18 @@ public class NotificationMessages {
         return params;
     }
 
-    /** Adds the employee's directions and other information, {@code locationDetails}, when they have some. */
+    /**
+     * Adds the employee's directions and other information when they have some: {@code locationDetailsEn} and
+     * {@code locationDetailsFr}, each only when written in that language.
+     */
     static Map<String, String> confirmationParams(@Nullable Employee employee, Instant startsAt) {
         Map<String, String> params = appointmentParams(employee, startsAt);
-        if (employee != null && employee.getLocationDetails() != null) {
-            params.put("locationDetails", employee.getLocationDetails());
+        BilingualText details = employee == null ? null : employee.getLocationDetails();
+        if (details != null && details.en() != null) {
+            params.put("locationDetailsEn", details.en());
+        }
+        if (details != null && details.fr() != null) {
+            params.put("locationDetailsFr", details.fr());
         }
         return params;
     }
@@ -78,11 +86,24 @@ public class NotificationMessages {
         if (params.get("location") != null) {
             body += " " + message("notification.location", locale, params.get("location"));
         }
-        if (params.get("locationDetails") != null) {
-            body += "\n" + message("notification.locationDetails", locale, params.get("locationDetails"));
+        String details = locationDetails(params, locale);
+        if (details != null) {
+            body += "\n" + message("notification.locationDetails", locale, details);
         }
         String action = notification.getLink() == null ? null : message(prefix + "action", locale);
         return new Text(message(prefix + "title", locale), body, action);
+    }
+
+    /** In the reader's language, else the other; older notifications hold a single {@code locationDetails}. */
+    private static @Nullable String locationDetails(Map<String, String> params, Locale locale) {
+        String en = params.get("locationDetailsEn");
+        String fr = params.get("locationDetailsFr");
+        boolean english = "en".equals(locale.getLanguage());
+        String details = english ? en : fr;
+        if (details == null) {
+            details = english ? fr : en;
+        }
+        return details != null ? details : params.get("locationDetails");
     }
 
     public String message(String code, Locale locale, @Nullable Object... args) {

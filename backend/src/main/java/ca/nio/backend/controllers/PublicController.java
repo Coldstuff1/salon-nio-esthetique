@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import ca.nio.backend.model.BilingualText;
 import ca.nio.backend.model.Employee;
 import ca.nio.backend.model.HomeCard;
 import ca.nio.backend.model.HomePage;
@@ -222,8 +223,8 @@ public class PublicController {
 
     }
 
-    public record EmployeeSummary(UUID id, String displayName, @Nullable String bio, @Nullable String location,
-                                  @Nullable URI photoUrl) {
+    public record EmployeeSummary(UUID id, String displayName, @Nullable BilingualText bio,
+                                  @Nullable String location, @Nullable URI photoUrl) {
 
         static EmployeeSummary of(Employee employee, @Nullable URI photoUrl) {
             return new EmployeeSummary(employee.getId(), employee.getDisplayName(), employee.getBio(),

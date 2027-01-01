@@ -146,6 +146,8 @@
     "system": "System"
   },
   "locale": {
+    "editHint": "Switch language to write the other version.",
+    "otherShown": "Left blank, the French version shows instead.",
     "label": "Language"
   },
   "prices": {
@@ -451,12 +453,13 @@
       "detailsTitle": "About you",
       "bio": "About",
       "bioHint": "A few words about you and your specialties, shown on the Team page.",
+      "bioInvalid": "Enter at most 2000 characters in each language.",
       "location": "Location",
       "locationHint": "Where clients come for their appointment, e.g. the address. Anyone visiting the site can see it.",
       "locationInvalid": "Enter at most 255 characters.",
       "locationDetails": "Additional information",
       "locationDetailsHint": "Directions, parking, door code, etc. Shown only to clients who have booked, on their appointment and in the confirmation they receive.",
-      "locationDetailsInvalid": "Enter at most 1000 characters.",
+      "locationDetailsInvalid": "Enter at most 1000 characters in each language.",
       "viewPublic": "View my public page"
     },
     "hours": {
