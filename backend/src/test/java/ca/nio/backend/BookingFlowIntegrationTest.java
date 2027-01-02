@@ -121,13 +121,16 @@ class BookingFlowIntegrationTest {
     @Test
     void clientsSeeWhereTheEmployeeWorksNow() throws Exception {
         send(put("/api/staff/me"), employee(), Map.of("displayName", "Julie", "location", "12 rue Principale",
-                "locationDetails", Map.of("en", "Side door", "fr", "Porte de côté")))
+                "locationDetails", Map.of("en", "Side door", "fr", "Porte de côté"),
+                "disclaimer", Map.of("en", "I have a cat", "fr", "J'ai un chat")))
                 .andExpect(status().isOk());
         book(at(9, 0), 0)
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.employeeLocation").value("12 rue Principale"))
                 .andExpect(jsonPath("$.employeeLocationDetails.en").value("Side door"))
-                .andExpect(jsonPath("$.employeeLocationDetails.fr").value("Porte de côté"));
+                .andExpect(jsonPath("$.employeeLocationDetails.fr").value("Porte de côté"))
+                .andExpect(jsonPath("$.employeeDisclaimer.en").value("I have a cat"))
+                .andExpect(jsonPath("$.employeeDisclaimer.fr").value("J'ai un chat"));
 
         send(put("/api/staff/me"), employee(), Map.of("displayName", "Julie", "location", "40 rue Court"))
                 .andExpect(status().isOk());

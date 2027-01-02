@@ -63,16 +63,19 @@ async function save(
   }
 }
 
-// the name, bio and location clients read on the team page, and the details they get once booked
+// the name, bio and location clients read on the team page, the details they get once booked, and the disclaimer
+// they see while booking
 const displayName = ref('')
 const bio = ref(toInputs())
 const location = ref('')
 const locationDetails = ref(toInputs())
+const disclaimer = ref(toInputs())
 watch(profile, (p) => {
   displayName.value = p?.displayName ?? ''
   bio.value = toInputs(p?.bio)
   location.value = p?.location ?? ''
   locationDetails.value = toInputs(p?.locationDetails)
+  disclaimer.value = toInputs(p?.disclaimer)
 })
 const detailsSaving = ref(false)
 const detailsNotice = ref<{ tone: 'success' | 'danger'; text: string }>()
@@ -89,6 +92,7 @@ async function saveDetails() {
         bio: fromInputs(bio.value),
         location: location.value.trim() || null,
         locationDetails: fromInputs(locationDetails.value),
+        disclaimer: fromInputs(disclaimer.value),
       },
     })
     if (data) {
@@ -164,6 +168,18 @@ async function saveDetails() {
                 : undefined
             "
             maxlength="1000"
+          />
+          <BilingualTextarea
+            v-model="disclaimer"
+            :label="t('staff.profile.disclaimer')"
+            :hint="t('staff.profile.disclaimerHint')"
+            :error="
+              invalid.some((field) => field.startsWith('disclaimer.'))
+                ? t('staff.profile.disclaimerInvalid')
+                : undefined
+            "
+            maxlength="2000"
+            rows="6"
           />
           <BaseAlert v-if="detailsNotice" :tone="detailsNotice.tone">{{ detailsNotice.text }}</BaseAlert>
           <div class="flex flex-wrap items-center gap-3">

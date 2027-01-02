@@ -87,7 +87,9 @@ class ReminderJobsIntegrationTest {
 
     @Test
     void remindersSayWhereToGoWhenTheEmployeeHasALocation() {
-        jdbc.sql("UPDATE employee SET location = '12 rue Principale', location_details_en = 'Code 4321' WHERE id = ?")
+        jdbc.sql("""
+                UPDATE employee SET location = '12 rue Principale', location_details_en = 'Code 4321',
+                                    disclaimer_en = 'I have a cat' WHERE id = ?""")
                 .param(employeeId).update();
         Instant now = at(DAY.plusDays(20), 10, 0);
         booking(employeeId, now.plus(Duration.ofHours(20)), "RESERVED", now.minus(Duration.ofDays(3)));
@@ -112,6 +114,10 @@ class ReminderJobsIntegrationTest {
                 .endsWith("\nInformations supplémentaires : Side door");
         assertThat(confirmation(Map.of("locationDetails", "Code 4321"), english))
                 .endsWith("\nAdditional information: Code 4321");
+        assertThat(confirmation(Map.of("disclaimerFr", "J'ai un chat"), english))
+                .endsWith("\nGood to know: J'ai un chat");
+        assertThat(confirmation(Map.of("disclaimerEn", "I have a cat"), Locale.CANADA_FRENCH))
+                .endsWith("\nÀ savoir : I have a cat");
     }
 
     private String confirmation(Map<String, String> details, Locale locale) {

@@ -93,6 +93,7 @@
     },
     "location": "Lieu : {location}",
     "locationDetails": "Informations supplémentaires : {details}",
+    "disclaimer": "À savoir : {disclaimer}",
     "types": {
       "BOOKING_CONFIRMED": {
         "title": "Rendez-vous confirmé",
@@ -176,6 +177,7 @@
       "NO_SHOW": "Absence"
     },
     "title": "Réserver",
+    "disclaimerTitle": "À savoir de la part de {name}",
     "script": "un soin",
     "steps": {
       "employee": "Esthéticienne",
@@ -461,6 +463,9 @@
       "locationDetails": "Informations supplémentaires",
       "locationDetailsHint": "Indications pour s'y rendre, stationnement, code d'entrée, etc. Visibles seulement après une réservation, sur la page du rendez-vous et dans la confirmation envoyée.",
       "locationDetailsInvalid": "Entrez au plus 1000 caractères dans chaque langue.",
+      "disclaimer": "Avis à la clientèle",
+      "disclaimerHint": "Tout ce qu'il faut savoir avant de réserver avec vous. Affiché tout au long de la réservation, sur la page du rendez-vous et dans la confirmation envoyée. Visible par toute personne qui visite le site.",
+      "disclaimerInvalid": "Entrez au plus 2000 caractères dans chaque langue.",
       "viewPublic": "Voir ma page publique"
     },
     "hours": {

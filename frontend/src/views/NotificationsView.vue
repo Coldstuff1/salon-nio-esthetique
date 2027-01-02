@@ -46,7 +46,9 @@ function text(notification: Notification) {
   const locationDetails =
     localize({ en: params.locationDetailsEn, fr: params.locationDetailsFr }) ?? params.locationDetails
   const details = locationDetails ? `\n${t('notifications.locationDetails', { details: locationDetails })}` : ''
-  return { title: t(`notifications.types.${type}.title`), body: t(body, values) + where + details }
+  const disclaimerText = localize({ en: params.disclaimerEn, fr: params.disclaimerFr })
+  const disclaimer = disclaimerText ? `\n${t('notifications.disclaimer', { disclaimer: disclaimerText })}` : ''
+  return { title: t(`notifications.types.${type}.title`), body: t(body, values) + where + details + disclaimer }
 }
 
 function markedRead(ids: string[]) {

@@ -4505,6 +4505,21 @@
           }
         }
       },
+      "DisclaimerRequest" : {
+        "type" : "object",
+        "properties" : {
+          "en" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "fr" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 2000,
+            "minLength" : 0
+          }
+        }
+      },
       "LocationDetailsRequest" : {
         "type" : "object",
         "properties" : {
@@ -4538,6 +4553,9 @@
           },
           "locationDetails" : {
             "$ref" : "#/components/schemas/LocationDetailsRequest"
+          },
+          "disclaimer" : {
+            "$ref" : "#/components/schemas/DisclaimerRequest"
           }
         },
         "required" : [ "displayName" ]
@@ -4645,6 +4663,9 @@
             "type" : [ "string", "null" ]
           },
           "locationDetails" : {
+            "$ref" : "#/components/schemas/BilingualText"
+          },
+          "disclaimer" : {
             "$ref" : "#/components/schemas/BilingualText"
           },
           "photoUrl" : {
@@ -5581,6 +5602,9 @@
           "employeeLocationDetails" : {
             "$ref" : "#/components/schemas/BilingualText"
           },
+          "employeeDisclaimer" : {
+            "$ref" : "#/components/schemas/BilingualText"
+          },
           "startsAt" : {
             "type" : "string",
             "format" : "date-time"
@@ -5968,6 +5992,9 @@
           },
           "location" : {
             "type" : [ "string", "null" ]
+          },
+          "disclaimer" : {
+            "$ref" : "#/components/schemas/BilingualText"
           },
           "photoUrl" : {
             "type" : [ "string", "null" ],

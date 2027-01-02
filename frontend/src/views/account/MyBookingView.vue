@@ -5,6 +5,7 @@ import { useRoute } from 'vue-router'
 import { api } from '@/api/http'
 import BookingCard from '@/components/booking/BookingCard.vue'
 import CancelBookingDialog from '@/components/booking/CancelBookingDialog.vue'
+import EmployeeDisclaimer from '@/components/booking/EmployeeDisclaimer.vue'
 import PageSection from '@/components/layout/PageSection.vue'
 import BaseAlert from '@/components/ui/BaseAlert.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
@@ -40,6 +41,12 @@ const dialogOpen = ref(false)
           <p class="font-medium">{{ t('myBookings.confirmedTitle') }}</p>
           <p class="text-ink-muted">{{ t('myBookings.confirmedText') }}</p>
         </BaseAlert>
+
+        <EmployeeDisclaimer
+          v-if="booking.status === 'RESERVED'"
+          :employee-name="booking.employeeName"
+          :disclaimer="booking.employeeDisclaimer"
+        />
 
         <BookingCard :booking="booking">
           <template #details>

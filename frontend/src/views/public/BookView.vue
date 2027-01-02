@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { api, type Schemas } from '@/api/http'
 import { problemCode, problemFields, problemMessage } from '@/api/problem'
 import { useAuth } from '@/auth/keycloak'
+import EmployeeDisclaimer from '@/components/booking/EmployeeDisclaimer.vue'
 import EmployeePicker from '@/components/booking/EmployeePicker.vue'
 import QuoteSummary from '@/components/booking/QuoteSummary.vue'
 import ServicePicker from '@/components/booking/ServicePicker.vue'
@@ -268,6 +269,11 @@ const stepIndex = computed(() => bookingSteps.indexOf(step.value))
         <section class="flex flex-col gap-8">
           <h2 class="display-caps text-3xl">{{ t(`booking.headings.${step}`) }}</h2>
           <BaseAlert v-if="notice" tone="danger">{{ notice }}</BaseAlert>
+          <EmployeeDisclaimer
+            v-if="employee && step !== 'employee'"
+            :employee-name="employee.displayName"
+            :disclaimer="employee.disclaimer"
+          />
 
           <!-- 1. employee -->
           <RequestState
