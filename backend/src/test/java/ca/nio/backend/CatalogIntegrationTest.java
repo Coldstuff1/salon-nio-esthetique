@@ -231,18 +231,19 @@ class CatalogIntegrationTest {
         JwtRequestPostProcessor employee = keycloakJwt(id, "employee");
 
         send(put("/api/staff/me"), employee, Map.of("displayName", "Julie", "locationDetails",
-                Map.of("en", " Code 4321 \n", "fr", "Le code 4321")))
+                Map.of("en", " Door code ZQ-4321 \n", "fr", "Le code ZQ-4321")))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.locationDetails.en").value("Code 4321"))
-                .andExpect(jsonPath("$.locationDetails.fr").value("Le code 4321"));
+                .andExpect(jsonPath("$.locationDetails.en").value("Door code ZQ-4321"))
+                .andExpect(jsonPath("$.locationDetails.fr").value("Le code ZQ-4321"));
         send(put("/api/staff/me"), employee, Map.of("displayName", "Julie", "locationDetails",
                 Map.of("fr", "x".repeat(1001))))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fields[0]").value("locationDetails.fr"));
         for (String path : List.of("/api/public/employees", "/api/public/employees/" + id + "/offerings")) {
+            // not hex, so no random id in the body can contain it
             String body = mockMvc.perform(get(path)).andExpect(status().isOk())
                     .andReturn().getResponse().getContentAsString();
-            assertThat(body).contains(id.toString()).doesNotContain("4321");
+            assertThat(body).contains(id.toString()).doesNotContain("ZQ-4321");
         }
 
         send(put("/api/staff/me"), employee, Map.of("displayName", "Julie", "locationDetails", Map.of("en", "  ")))

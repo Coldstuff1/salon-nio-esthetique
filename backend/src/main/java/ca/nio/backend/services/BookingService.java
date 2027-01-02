@@ -64,24 +64,27 @@ public class BookingService {
         Instant now = Instant.now();
         Instant earliest = now.plus(Duration.ofHours(employee.getBookingNoticeHours()));
         Instant horizon = now.plus(Duration.ofDays(bookingHorizonDays(employee)));
-        return openSlots(employee, date, serviceIds, cooldown(employee)).stream()
+        return openSlots(employee, date, serviceIds, cooldown(employee), false).stream()
                 .filter(slot -> !slot.isBefore(earliest) && !slot.isAfter(horizon))
                 .toList();
     }
 
-    /** The employee's openings for their own use, whatever notice, horizon and cooldown they set for clients. */
+    /**
+     * The employee's openings for their own use, days off included, whatever notice, horizon and cooldown they set
+     * for clients.
+     */
     @Transactional(readOnly = true)
     public List<Instant> staffSlots(UUID employeeId, LocalDate date, List<UUID> serviceIds) {
-        return openSlots(activeEmployee(employeeId), date, serviceIds, Duration.ZERO);
+        return openSlots(activeEmployee(employeeId), date, serviceIds, Duration.ZERO, true);
     }
 
     private List<Instant> openSlots(Employee employee, LocalDate date, List<UUID> serviceIds,
-                                    Duration cooldown) {
+                                    Duration cooldown, boolean includeDaysOff) {
         Quote quote = priceCalculator.quote(employee, serviceIds, List.of());
         if (availability.fullOn(employee, date, serviceIds).isPresent()) {
             return List.of();
         }
-        return availability.freeSlots(employee, date, quote.totalDurationMinutes(), cooldown);
+        return availability.freeSlots(employee, date, quote.totalDurationMinutes(), cooldown, includeDaysOff);
     }
 
     private static Duration cooldown(Employee employee) {
@@ -112,12 +115,13 @@ public class BookingService {
             throw new ConflictException(ErrorCode.TOO_MANY_BOOKINGS, "Clients can hold at most "
                     + salon.maxUpcomingBookings() + " upcoming bookings", Map.of("max", salon.maxUpcomingBookings()));
         }
-        return book(employee, customerId, command, customerId, cooldown(employee));
+        return book(employee, customerId, command, customerId, cooldown(employee), false);
     }
 
     /**
      * An employee books their own time for a customer, e.g. over the phone: someone on file, or someone new, who
-     * is only kept if the booking goes through. The limits on what clients can book don't apply.
+     * is only kept if the booking goes through. The limits on what clients can book don't apply, and employees can
+     * book into their days off.
      */
     @Transactional
     public Booking reserveForCustomer(@Nullable UUID customerId, @Nullable NewCustomer newCustomer,
@@ -131,7 +135,7 @@ public class BookingService {
         Customer customer = customerId == null ? customerService.enter(employee.getId(), newCustomer)
                 : customers.findById(customerId).orElseThrow(() -> new NotFoundException(
                         ErrorCode.CUSTOMER_NOT_FOUND, "Customer " + customerId + " not found"));
-        return book(employee, customer.getId(), command, employee.getId(), Duration.ZERO);
+        return book(employee, customer.getId(), command, employee.getId(), Duration.ZERO, true);
     }
 
     /**
@@ -141,15 +145,16 @@ public class BookingService {
      * concurrent reservation waits and then sees this one. Staff bookings lock too, though they can ignore the
      * cooldown, because clients' bookings have to see them.
      *
-     * @param cooldown the time to leave free between this booking and others
+     * @param cooldown       the time to leave free between this booking and others
+     * @param includeDaysOff whether the booking may fall on the employee's days off
      */
     private Booking book(Employee employee, UUID customerId, ReserveCommand command, UUID bookedBy,
-                         Duration cooldown) {
+                         Duration cooldown, boolean includeDaysOff) {
         Quote quote = priceCalculator.quote(employee, command.serviceIds(), command.products());
         Instant startsAt = command.startsAt();
         Instant endsAt = startsAt.plus(Duration.ofMinutes(quote.totalDurationMinutes()));
 
-        if (!availability.isWithinWorkingHours(employee, startsAt, endsAt)) {
+        if (!availability.isWithinWorkingHours(employee, startsAt, endsAt, includeDaysOff)) {
             throw new ConflictException(ErrorCode.OUTSIDE_WORKING_HOURS, "Employee isn't working at that time");
         }
         boolean limited = quote.services().stream().anyMatch(line -> employee.serviceOffering(line.serviceTypeId())

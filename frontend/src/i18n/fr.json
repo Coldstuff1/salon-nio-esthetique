@@ -435,7 +435,13 @@
       "emailInvalid": "Entrez une adresse courriel valide.",
       "servicesFirst": "Choisissez les soins pour voir vos disponibilités.",
       "summary": "Rendez-vous",
-      "incomplete": "Choisissez un client, des soins et une heure pour confirmer."
+      "incomplete": "Choisissez un client, des soins et une heure pour confirmer.",
+      "timeOff": "Congé",
+      "notWorking": "Non travaillé",
+      "timeOffWarning": "Ce rendez-vous tombe pendant votre congé.",
+      "timeOffReasonWarning": "Ce rendez-vous tombe pendant votre congé ({reason}).",
+      "notWorkingWarning": "Vous ne travaillez pas ce jour-là d'habitude.",
+      "onlyDaysOff": "Les seules places cette semaine sont pendant vos jours de congé. Choisissez une journée pour les voir."
     },
     "today": "Aujourd'hui",
     "appointments": "aucun rdv | 1 rdv | {n} rdv",
