@@ -251,6 +251,32 @@ class CatalogIntegrationTest {
     }
 
     @Test
+    void employeesWriteADisclaimerClientsReadBeforeBooking() throws Exception {
+        UUID id = UUID.randomUUID();
+        JwtRequestPostProcessor employee = keycloakJwt(id, "employee");
+        String offerings = "/api/public/employees/" + id + "/offerings";
+
+        send(put("/api/staff/me"), employee, Map.of("displayName", "Julie", "disclaimer",
+                Map.of("en", " I have a cat \n", "fr", "J'ai un chat")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.disclaimer.en").value("I have a cat"))
+                .andExpect(jsonPath("$.disclaimer.fr").value("J'ai un chat"));
+        mockMvc.perform(get(offerings))
+                .andExpect(jsonPath("$.employee.disclaimer.en").value("I have a cat"))
+                .andExpect(jsonPath("$.employee.disclaimer.fr").value("J'ai un chat"));
+        send(put("/api/staff/me"), employee, Map.of("displayName", "Julie", "disclaimer",
+                Map.of("fr", "x".repeat(2001))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields[0]").value("disclaimer.fr"));
+
+        send(put("/api/staff/me"), employee, Map.of("displayName", "Julie", "disclaimer", Map.of("en", "  ")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.disclaimer").value((Object) null));
+        mockMvc.perform(get(offerings))
+                .andExpect(jsonPath("$.employee.disclaimer").value((Object) null));
+    }
+
+    @Test
     void clientsKeepTheirOwnProfile() throws Exception {
         JwtRequestPostProcessor client = keycloakJwt(UUID.randomUUID(), "client");
 

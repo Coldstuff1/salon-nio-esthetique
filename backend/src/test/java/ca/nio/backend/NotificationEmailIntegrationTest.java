@@ -159,12 +159,14 @@ class NotificationEmailIntegrationTest {
         mockMvc.perform(get("/api/me").with(customer(claims -> claims.put("locale", "en"))))
                 .andExpect(status().isOk());
         send(put("/api/staff/me"), employee(), Map.of("displayName", "Julie Roy",
-                "locationDetails", Map.of("en", "Side door", "fr", "Porte de côté")))
+                "locationDetails", Map.of("en", "Side door", "fr", "Porte de côté"),
+                "disclaimer", Map.of("en", "I have a {cat}", "fr", "J'ai un chat")))
                 .andExpect(status().isOk());
         book();
 
         assertThat(JsonPath.<String>read(awaitEmail(customerEmail), "$.Text"))
-                .contains("Additional information: Side door").doesNotContain("Porte de côté");
+                .contains("Additional information: Side door").doesNotContain("Porte de côté")
+                .contains("Good to know: I have a {cat}").doesNotContain("J'ai un chat");
     }
 
     @Test

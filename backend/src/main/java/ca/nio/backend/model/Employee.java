@@ -37,6 +37,10 @@ public class Employee {
     @Nullable
     @Embedded.Nullable(prefix = "location_details_")
     private BilingualText locationDetails;
+    /** Anything clients should know before they book, shown throughout the booking process; public. */
+    @Nullable
+    @Embedded.Nullable(prefix = "disclaimer_")
+    private BilingualText disclaimer;
     private boolean active = true;
     /** Optional profile photo, a {@link Media} id. */
     @Nullable

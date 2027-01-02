@@ -52,19 +52,26 @@ public class NotificationMessages {
     }
 
     /**
-     * Adds the employee's directions and other information when they have some: {@code locationDetailsEn} and
-     * {@code locationDetailsFr}, each only when written in that language.
+     * Adds the employee's directions and other information, and their disclaimer, when they have some:
+     * {@code locationDetailsEn}, {@code locationDetailsFr}, {@code disclaimerEn} and {@code disclaimerFr}, each
+     * only when written in that language.
      */
     static Map<String, String> confirmationParams(@Nullable Employee employee, Instant startsAt) {
         Map<String, String> params = appointmentParams(employee, startsAt);
-        BilingualText details = employee == null ? null : employee.getLocationDetails();
-        if (details != null && details.en() != null) {
-            params.put("locationDetailsEn", details.en());
-        }
-        if (details != null && details.fr() != null) {
-            params.put("locationDetailsFr", details.fr());
+        if (employee != null) {
+            putText(params, "locationDetails", employee.getLocationDetails());
+            putText(params, "disclaimer", employee.getDisclaimer());
         }
         return params;
+    }
+
+    private static void putText(Map<String, String> params, String name, @Nullable BilingualText text) {
+        if (text != null && text.en() != null) {
+            params.put(name + "En", text.en());
+        }
+        if (text != null && text.fr() != null) {
+            params.put(name + "Fr", text.fr());
+        }
     }
 
     public Text text(Notification notification, Locale locale) {
@@ -86,24 +93,29 @@ public class NotificationMessages {
         if (params.get("location") != null) {
             body += " " + message("notification.location", locale, params.get("location"));
         }
-        String details = locationDetails(params, locale);
+        String details = employeeText(params, "locationDetails", locale);
+        if (details == null) {
+            // older notifications hold a single text, in whichever language it was written
+            details = params.get("locationDetails");
+        }
         if (details != null) {
             body += "\n" + message("notification.locationDetails", locale, details);
+        }
+        String disclaimer = employeeText(params, "disclaimer", locale);
+        if (disclaimer != null) {
+            body += "\n" + message("notification.disclaimer", locale, disclaimer);
         }
         String action = notification.getLink() == null ? null : message(prefix + "action", locale);
         return new Text(message(prefix + "title", locale), body, action);
     }
 
-    /** In the reader's language, else the other; older notifications hold a single {@code locationDetails}. */
-    private static @Nullable String locationDetails(Map<String, String> params, Locale locale) {
-        String en = params.get("locationDetailsEn");
-        String fr = params.get("locationDetailsFr");
+    /** What {@link #putText} stored under the name, in the reader's language, else the other. */
+    private static @Nullable String employeeText(Map<String, String> params, String name, Locale locale) {
+        String en = params.get(name + "En");
+        String fr = params.get(name + "Fr");
         boolean english = "en".equals(locale.getLanguage());
-        String details = english ? en : fr;
-        if (details == null) {
-            details = english ? fr : en;
-        }
-        return details != null ? details : params.get("locationDetails");
+        String own = english ? en : fr;
+        return own != null ? own : english ? fr : en;
     }
 
     public String message(String code, Locale locale, @Nullable Object... args) {

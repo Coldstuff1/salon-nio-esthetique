@@ -93,6 +93,7 @@
     },
     "location": "Location: {location}",
     "locationDetails": "Additional information: {details}",
+    "disclaimer": "Good to know: {disclaimer}",
     "types": {
       "BOOKING_CONFIRMED": {
         "title": "Appointment confirmed",
@@ -176,6 +177,7 @@
       "NO_SHOW": "No-show"
     },
     "title": "Book",
+    "disclaimerTitle": "Good to know from {name}",
     "script": "a treatment",
     "steps": {
       "employee": "Aesthetician",
@@ -461,6 +463,9 @@
       "locationDetails": "Additional information",
       "locationDetailsHint": "Directions, parking, door code, etc. Shown only to clients who have booked, on their appointment and in the confirmation they receive.",
       "locationDetailsInvalid": "Enter at most 1000 characters in each language.",
+      "disclaimer": "Disclaimer",
+      "disclaimerHint": "Anything clients should know before booking with you. Shown throughout the booking process, on their appointment and in the confirmation they receive. Anyone visiting the site can see it.",
+      "disclaimerInvalid": "Enter at most 2000 characters in each language.",
       "viewPublic": "View my public page"
     },
     "hours": {

@@ -873,6 +873,10 @@ export interface components {
             en?: string | null;
             fr?: string | null;
         };
+        DisclaimerRequest: {
+            en?: string | null;
+            fr?: string | null;
+        };
         LocationDetailsRequest: {
             en?: string | null;
             fr?: string | null;
@@ -882,6 +886,7 @@ export interface components {
             bio?: components["schemas"]["BioRequest"];
             location?: string | null;
             locationDetails?: components["schemas"]["LocationDetailsRequest"];
+            disclaimer?: components["schemas"]["DisclaimerRequest"];
         };
         Availability: {
             /** Format: int32 */
@@ -927,6 +932,7 @@ export interface components {
             bio?: components["schemas"]["BilingualText"];
             location?: string | null;
             locationDetails?: components["schemas"]["BilingualText"];
+            disclaimer?: components["schemas"]["BilingualText"];
             /** Format: uri */
             photoUrl?: string | null;
             active: boolean;
@@ -1241,6 +1247,7 @@ export interface components {
             employeeName: string;
             employeeLocation?: string | null;
             employeeLocationDetails?: components["schemas"]["BilingualText"];
+            employeeDisclaimer?: components["schemas"]["BilingualText"];
             /** Format: date-time */
             startsAt: string;
             /** Format: date-time */
@@ -1368,6 +1375,7 @@ export interface components {
             displayName: string;
             bio?: components["schemas"]["BilingualText"];
             location?: string | null;
+            disclaimer?: components["schemas"]["BilingualText"];
             /** Format: uri */
             photoUrl?: string | null;
         };
