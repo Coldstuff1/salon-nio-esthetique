@@ -6,7 +6,7 @@ import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A one-off block where the employee can't be booked (vacation, sick day...).
+ * A one-off block where clients can't book the employee (vacation, sick day...); the employee still can.
  */
 public record TimeOff(UUID id, Instant startsAt, Instant endsAt, @Nullable String reason) {
 

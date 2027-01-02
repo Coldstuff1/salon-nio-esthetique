@@ -435,7 +435,13 @@
       "emailInvalid": "Enter a valid email address.",
       "servicesFirst": "Choose the treatments to see your openings.",
       "summary": "Appointment",
-      "incomplete": "Choose a customer, treatments and a time to confirm."
+      "incomplete": "Choose a customer, treatments and a time to confirm.",
+      "timeOff": "Time off",
+      "notWorking": "Not working",
+      "timeOffWarning": "This appointment falls in your time off.",
+      "timeOffReasonWarning": "This appointment falls in your time off ({reason}).",
+      "notWorkingWarning": "You don't normally work that day.",
+      "onlyDaysOff": "The only openings this week are on your days off. Choose a day to see them."
     },
     "today": "Today",
     "appointments": "no appts | 1 appt | {n} appts",

@@ -1,5 +1,6 @@
 package ca.nio.backend.services;
 
+import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -27,7 +28,8 @@ import lombok.RequiredArgsConstructor;
 
 /**
  * Works out when an employee can be booked: weekly hours, minus time off, minus existing reservations, and not
- * on days a chosen treatment has already reached the employee's daily limit.
+ * on days a chosen treatment has already reached the employee's daily limit. Employees booking their own time can
+ * include their days off: time off, and weekdays without hours, see {@link #hoursOn}.
  */
 @Service
 @RequiredArgsConstructor
@@ -39,13 +41,17 @@ public class AvailabilityService {
     /**
      * Start times on {@code date} where {@code durationMinutes} fits entirely within free time, at least
      * {@code cooldown} away from other bookings.
+     *
+     * @param includeDaysOff whether to offer the employee's days off too
      */
-    public List<Instant> freeSlots(Employee employee, LocalDate date, int durationMinutes, Duration cooldown) {
+    public List<Instant> freeSlots(Employee employee, LocalDate date, int durationMinutes, Duration cooldown,
+                                   boolean includeDaysOff) {
         ZoneId zone = salon.zone();
         Instant dayStart = date.atStartOfDay(zone).toInstant();
         Instant dayEnd = date.plusDays(1).atStartOfDay(zone).toInstant();
         List<Interval> busy = busy(employee, dayStart, dayEnd, cooldown);
-        return computeSlots(date, zone, employee.getAvailability(), employee.getTimeOff(), busy,
+        return computeSlots(date, zone, hoursOn(date.getDayOfWeek(), employee.getAvailability(), includeDaysOff),
+                includeDaysOff ? List.of() : employee.getTimeOff(), busy,
                 durationMinutes, salon.slotStepMinutes(), Instant.now());
     }
 
@@ -81,8 +87,12 @@ public class AvailabilityService {
                 .findFirst();
     }
 
-    /** Whether {@code [start, end)} lies inside one weekly window and doesn't touch any time off. */
-    public boolean isWithinWorkingHours(Employee employee, Instant start, Instant end) {
+    /**
+     * Whether {@code [start, end)} lies inside one weekly window and doesn't touch any time off.
+     *
+     * @param includeDaysOff whether the employee's days off count as working hours
+     */
+    public boolean isWithinWorkingHours(Employee employee, Instant start, Instant end, boolean includeDaysOff) {
         ZoneId zone = salon.zone();
         ZonedDateTime localStart = start.atZone(zone);
         ZonedDateTime localEnd = end.atZone(zone);
@@ -91,10 +101,24 @@ public class AvailabilityService {
         }
         LocalTime from = localStart.toLocalTime();
         LocalTime to = localEnd.toLocalTime();
-        boolean inWindow = employee.getAvailability().stream()
-                .filter(a -> a.day() == localStart.getDayOfWeek())
+        boolean inWindow = hoursOn(localStart.getDayOfWeek(), employee.getAvailability(), includeDaysOff).stream()
                 .anyMatch(a -> !from.isBefore(a.startTime()) && !to.isAfter(a.endTime()));
-        return inWindow && employee.getTimeOff().stream().noneMatch(t -> t.overlaps(start, end));
+        return inWindow
+                && (includeDaysOff || employee.getTimeOff().stream().noneMatch(t -> t.overlaps(start, end)));
+    }
+
+    /**
+     * The weekly windows on {@code day}. With {@code includeDaysOff}, a day without any gets one from the earliest
+     * start to the latest end of the whole week; there is still none if the week is empty.
+     */
+    static List<Availability> hoursOn(DayOfWeek day, Collection<Availability> week, boolean includeDaysOff) {
+        List<Availability> hours = week.stream().filter(a -> a.day() == day).toList();
+        if (!hours.isEmpty() || !includeDaysOff || week.isEmpty()) {
+            return hours;
+        }
+        LocalTime earliest = week.stream().map(Availability::startTime).min(Comparator.naturalOrder()).orElseThrow();
+        LocalTime latest = week.stream().map(Availability::endTime).max(Comparator.naturalOrder()).orElseThrow();
+        return List.of(Availability.of(day, earliest, latest));
     }
 
     static List<Instant> computeSlots(LocalDate date, ZoneId zone, Collection<Availability> availability,

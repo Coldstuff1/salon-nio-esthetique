@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { api } from '@/api/http'
+import { api, type Schemas } from '@/api/http'
 import { problemMessage } from '@/api/problem'
 import BaseAlert from '@/components/ui/BaseAlert.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import { useLocale } from '@/i18n'
 import { addDays, salonToday } from '@/utils/dates'
+import { endOf, hasTimeOff, timeOffDuring, worksOn } from '@/utils/daysOff'
 import { formatDay, formatTime } from '@/utils/format'
 
 /**
@@ -20,8 +21,13 @@ const props = defineProps<{
   horizonDays: number
   day?: string
   startsAt?: string
-  /** the employee's own openings, past the notice and horizon they set for clients */
+  /** the employee's own openings, past the notice and horizon they set for clients, and on their days off */
   staff?: boolean
+  /** with `staff`: what marks the days off, so they aren't booked by mistake */
+  timeOff?: Schemas['TimeOff'][]
+  weeklyHours?: Schemas['Availability'][]
+  /** with `staff`: how long the appointment lasts */
+  durationMinutes?: number
 }>()
 const emit = defineEmits<{ 'update:day': [day: string]; 'update:startsAt': [startsAt: string] }>()
 
@@ -38,6 +44,14 @@ const week = ref(
   props.day ? Math.min(lastWeek.value, Math.max(0, Math.floor(daysFromToday(props.day) / DAYS))) : 0,
 )
 const days = computed(() => Array.from({ length: DAYS }, (_, i) => addDays(today, week.value * DAYS + i)))
+
+const notWorking = (date: string) => !!props.weeklyHours && !worksOn(props.weeklyHours, date)
+const dayHasTimeOff = (date: string) => hasTimeOff(props.timeOff ?? [], props.weeklyHours ?? [], date)
+const inTimeOff = (slot: string) =>
+  !!timeOffDuring(props.timeOff ?? [], slot, endOf(slot, props.durationMinutes ?? 0))
+/** Whether a day has openings outside the employee's days off. */
+const hasRegularOpening = (date: string) =>
+  !notWorking(date) && !!slots.value[date]?.some((slot) => !inTimeOff(slot))
 
 const slots = ref<Record<string, string[]>>({})
 const loading = ref(false)
@@ -63,9 +77,9 @@ async function load() {
       return
     }
     slots.value = Object.fromEntries(requested.map((date, i) => [date, results[i]!.data!]))
-    // open on the first day with room when none is picked in this week yet
+    // open on the first day with room when none is picked in this week yet; days off are only opened on purpose
     if (!props.day || !requested.includes(props.day)) {
-      const first = requested.find((date) => slots.value[date]?.length)
+      const first = requested.find(hasRegularOpening)
       if (first) emit('update:day', first)
     }
   } catch (e) {
@@ -79,6 +93,7 @@ watch([days, () => props.employeeId, () => props.serviceIds.join()], load, { imm
 
 const selectedSlots = computed(() => (props.day ? (slots.value[props.day] ?? []) : []))
 const weekIsEmpty = computed(() => !loading.value && days.value.every((d) => !slots.value[d]?.length))
+const onlyDaysOff = computed(() => !weekIsEmpty.value && !days.value.some(hasRegularOpening))
 </script>
 
 <template>
@@ -117,6 +132,20 @@ const weekIsEmpty = computed(() => !loading.value && days.value.every((d) => !sl
           <span class="text-xs" :class="date === day ? 'text-accent-ink/80' : 'text-ink-muted'">
             {{ loading ? '…' : t('booking.openings', slots[date]?.length ?? 0) }}
           </span>
+          <span
+            v-if="notWorking(date)"
+            class="text-xs font-medium"
+            :class="date === day ? 'text-accent-ink' : 'text-danger'"
+          >
+            {{ t('staff.book.notWorking') }}
+          </span>
+          <span
+            v-if="dayHasTimeOff(date)"
+            class="text-xs font-medium"
+            :class="date === day ? 'text-accent-ink' : 'text-danger'"
+          >
+            {{ t('staff.book.timeOff') }}
+          </span>
         </button>
       </div>
 
@@ -148,8 +177,16 @@ const weekIsEmpty = computed(() => !loading.value && days.value.every((d) => !sl
           @click="emit('update:startsAt', slot)"
         >
           {{ formatTime(slot, locale) }}
+          <span
+            v-if="inTimeOff(slot)"
+            class="block text-xs font-medium"
+            :class="slot === startsAt ? 'text-accent-ink' : 'text-danger'"
+          >
+            {{ t('staff.book.timeOff') }}
+          </span>
         </button>
       </div>
+      <p v-else-if="onlyDaysOff" class="text-center text-ink-muted">{{ t('staff.book.onlyDaysOff') }}</p>
     </template>
   </div>
 </template>

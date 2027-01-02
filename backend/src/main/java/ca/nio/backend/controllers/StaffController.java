@@ -167,7 +167,10 @@ public class StaffController {
         return views.of(bookingService.schedule(currentUser.employee(jwt).getId(), from, to));
     }
 
-    /** Start times the employee can book for a customer, past their notice, horizon and cooldown for clients. */
+    /**
+     * Start times the employee can book for a customer, past their notice, horizon and cooldown for clients, and on
+     * their days off.
+     */
     @GetMapping("/slots")
     public List<Instant> slots(@AuthenticationPrincipal Jwt jwt, @RequestParam LocalDate date,
                                @RequestParam @Size(max = 10) List<UUID> serviceIds) {

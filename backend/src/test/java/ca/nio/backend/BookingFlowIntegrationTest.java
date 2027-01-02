@@ -759,6 +759,73 @@ class BookingFlowIntegrationTest {
     }
 
     @Test
+    void employeesBookIntoTheirTimeOff() throws Exception {
+        mockMvc.perform(get("/api/me").with(customer())).andExpect(status().isOk());
+        takeOff(at(9, 0), at(12, 0));
+
+        expectSlots(monday, 0);
+        expectStaffSlots(monday, 9);
+        book(at(9, 0), 0)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("outside-working-hours"));
+        Map<String, Object> who = Map.of("customerId", customerId);
+        staffBook(who, at(9, 0), 0).andExpect(status().isCreated());
+        staffBook(who, at(9, 30), 0)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("slot-taken"));
+        staffBook(who, at(11, 30), 0)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("outside-working-hours"));
+        // the time off stays for clients
+        expectSlots(monday, 0);
+    }
+
+    @Test
+    void partialTimeOffOnlyBlocksClientsForItsHours() throws Exception {
+        takeOff(at(9, 0), at(10, 0));
+
+        expectSlots(monday, 5);
+        expectStaffSlots(monday, 9);
+        book(at(9, 30), 0).andExpect(status().isConflict());
+        book(at(10, 0), 0).andExpect(status().isCreated());
+    }
+
+    @Test
+    void employeesBookOnWeekdaysTheyDontWork() throws Exception {
+        LocalDate sunday = monday.minusDays(1);
+        expectStaffSlots(sunday, 9);
+        send(put("/api/staff/me/availability"), employee(), List.of(
+                Map.of("dayOfWeek", 1, "startTime", "09:00", "endTime", "12:00"),
+                Map.of("dayOfWeek", 4, "startTime", "13:00", "endTime", "18:00")))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/me").with(customer())).andExpect(status().isOk());
+
+        // from Monday's opening to Thursday's closing
+        expectSlots(sunday, 0);
+        expectStaffSlots(sunday, 33);
+        expectStaffSlots(monday, 9);
+        send(post("/api/bookings"), customer(), Map.of("employeeId", employeeId,
+                "startsAt", at(sunday, 12), "serviceIds", List.of(facial.getId()), "products", List.of()))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("outside-working-hours"));
+        Map<String, Object> who = Map.of("customerId", customerId);
+        staffBook(who, at(sunday, 12), 0).andExpect(status().isCreated());
+        staffBook(who, at(sunday, 17), 0).andExpect(status().isCreated());
+        for (int hour : List.of(8, 18)) {
+            staffBook(who, at(sunday, hour), 0)
+                    .andExpect(status().isConflict())
+                    .andExpect(jsonPath("$.code").value("outside-working-hours"));
+        }
+    }
+
+    @Test
+    void employeesWithoutAnyHoursHaveNoOpenings() throws Exception {
+        send(put("/api/staff/me/availability"), employee(), List.of()).andExpect(status().isOk());
+
+        expectStaffSlots(monday, 0);
+    }
+
+    @Test
     void employeesStillCantOverbookThemselves() throws Exception {
         send(put("/api/staff/me/service-offerings/" + facial.getId()), employee(),
                 Map.of("priceCents", 8000, "durationMinutes", 60, "dailyLimit", 1))
@@ -884,6 +951,23 @@ class BookingFlowIntegrationTest {
 
     private ResultActions setHorizon(JwtRequestPostProcessor auth, Integer days) throws Exception {
         return send(put("/api/staff/me/booking-horizon"), auth, java.util.Collections.singletonMap("days", days));
+    }
+
+    private static Instant at(LocalDate date, int hour) {
+        return ZonedDateTime.of(date, LocalTime.of(hour, 0), ZONE).toInstant();
+    }
+
+    private void takeOff(Instant startsAt, Instant endsAt) throws Exception {
+        send(post("/api/staff/me/time-off"), employee(), Map.of("startsAt", startsAt, "endsAt", endsAt))
+                .andExpect(status().isCreated());
+    }
+
+    /** What the employee can book for customers. */
+    private void expectStaffSlots(LocalDate date, int count) throws Exception {
+        mockMvc.perform(get("/api/staff/me/slots").with(employee())
+                        .param("date", date.toString()).param("serviceIds", facial.getId().toString()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(count));
     }
 
     private void expectSlots(LocalDate date, int count) throws Exception {

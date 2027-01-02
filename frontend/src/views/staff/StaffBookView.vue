@@ -16,6 +16,7 @@ import RequestState from '@/components/ui/RequestState.vue'
 import { useRequest } from '@/composables/useRequest'
 import { withoutOrphans } from '@/utils/catalog'
 import { salonDay, salonToday } from '@/utils/dates'
+import { endOf, timeOffDuring, worksOn } from '@/utils/daysOff'
 
 /**
  * An employee books their own time for a customer, e.g. over the phone (`?day=YYYY-MM-DD` opens that day).
@@ -28,6 +29,8 @@ const router = useRouter()
 /** Employees aren't held to the horizon they set for clients; this only bounds the calendar. */
 const HORIZON_DAYS = 365
 
+/** The employee's own hours and time off, to point out their days off. */
+const profile = shallowRef<Schemas['StaffProfile']>()
 const {
   data: offerings,
   loading,
@@ -36,6 +39,7 @@ const {
 } = useRequest<Schemas['EmployeeOfferings']>(async () => {
   const me = await api.GET('/api/staff/me')
   if (!me.data) return { error: me.error, response: me.response }
+  profile.value = me.data
   return api.GET('/api/public/employees/{id}/offerings', { params: { path: { id: me.data.id } } })
 })
 
@@ -105,6 +109,25 @@ watch([serviceIds, products], async () => {
   }
 })
 
+const durationMinutes = computed(() =>
+  (offerings.value?.services ?? [])
+    .filter((s) => serviceIds.value.includes(s.serviceTypeId))
+    .reduce((total, s) => total + s.durationMinutes, 0),
+)
+/** Why the chosen time is on the employee's days off, if it is. */
+const dayOffWarnings = computed(() => {
+  if (!startsAt.value || !profile.value) return []
+  const warnings: string[] = []
+  if (!worksOn(profile.value.availability, salonDay(startsAt.value))) warnings.push(t('staff.book.notWorkingWarning'))
+  const off = timeOffDuring(profile.value.timeOff, startsAt.value, endOf(startsAt.value, durationMinutes.value))
+  if (off) {
+    warnings.push(
+      off.reason ? t('staff.book.timeOffReasonWarning', { reason: off.reason }) : t('staff.book.timeOffWarning'),
+    )
+  }
+  return warnings
+})
+
 const hasCustomer = computed(
   () => !!customer.value || (entering.value && !!details.value.displayName.trim() && !!details.value.phone.trim()),
 )
@@ -161,6 +184,7 @@ async function confirm() {
       ['slot-taken', 'outside-working-hours', 'daily-limit-reached', 'start-in-past'].includes(code ?? '')
     ) {
       startsAt.value = undefined
+      if (code === 'outside-working-hours') await reload() // the hours changed meanwhile
       slotsVersion.value++
     }
   } catch (e) {
@@ -215,6 +239,9 @@ async function confirm() {
             :employee-id="offerings.employee.id"
             :service-ids="serviceIds"
             :horizon-days="HORIZON_DAYS"
+            :time-off="profile?.timeOff"
+            :weekly-hours="profile?.availability"
+            :duration-minutes="durationMinutes"
             :day="day"
             :starts-at="startsAt"
             @update:day="((day = $event), (startsAt = undefined))"
@@ -233,6 +260,9 @@ async function confirm() {
           :starts-at="startsAt"
           :loading="quoting"
         />
+        <BaseAlert v-if="dayOffWarnings.length" tone="danger">
+          <p v-for="warning in dayOffWarnings" :key="warning">{{ warning }}</p>
+        </BaseAlert>
         <BaseAlert v-if="submitError" tone="danger">{{ submitError }}</BaseAlert>
         <BaseButton :disabled="!ready" :loading="submitting" @click="confirm">{{ t('booking.confirm') }}</BaseButton>
         <p v-if="!ready" class="text-sm text-ink-muted">{{ t('staff.book.incomplete') }}</p>
